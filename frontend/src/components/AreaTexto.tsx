@@ -38,7 +38,7 @@ function AreaTexto({
         required={obligatorio}
         maxLength={maximo}
         aria-describedby={ayuda ? `${id}-ayuda` : undefined}
-        className="mt-1 w-full rounded-md border border-slate-400 bg-white px-3 py-2"
+        className="mt-1 w-full rounded-sm border border-slate-500 bg-white px-3 py-2"
       />
       {ayuda && (
         <p id={`${id}-ayuda`} className="mt-1 text-sm text-slate-600">

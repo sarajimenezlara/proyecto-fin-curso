@@ -41,11 +41,13 @@ function MiFichaPage() {
 
   return (
     <div className="max-w-xl">
-      <h1 className="text-3xl font-bold">Mi ficha</h1>
+      <h1 className="titular text-5xl">Mi ficha</h1>
       <p className="mb-6 mt-2 text-slate-700">
         Es lo que ven los organizadores cuando buscan artistas.
       </p>
-      <ArtistaForm artista={ficha} generos={generos} onGuardar={guardar} />
+      <div className="bg-white p-5 sm:p-6">
+        <ArtistaForm artista={ficha} generos={generos} onGuardar={guardar} />
+      </div>
       <p role="status" className="mt-4 text-green-800">
         {guardada && "Cambios guardados."}
       </p>

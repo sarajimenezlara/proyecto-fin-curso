@@ -50,10 +50,10 @@ function SeccionSolicitudes({ festivalId, onCambio }: SeccionSolicitudesProps) {
     return (
       <li
         key={s.id}
-        className="flex flex-wrap items-start justify-between gap-3 rounded-md border border-slate-200 bg-white p-4"
+        className="flex flex-wrap items-start justify-between gap-3 p-4"
       >
         <div className="max-w-lg">
-          <p className="font-semibold">{s.artista.nombre}</p>
+          <p className="titular text-2xl">{s.artista.nombre}</p>
           <p className="text-slate-700">
             {generos || "Sin géneros"}, {s.artista.minutos_montaje} min de montaje
           </p>
@@ -74,6 +74,7 @@ function SeccionSolicitudes({ festivalId, onCambio }: SeccionSolicitudesProps) {
         <div className="flex gap-2">
           {s.estado !== "aceptada" && (
             <Boton
+              pequeno
               onClick={() => responder(s.id, "aceptada")}
               aria-label={`Aceptar a ${s.artista.nombre}`}
             >
@@ -83,6 +84,7 @@ function SeccionSolicitudes({ festivalId, onCambio }: SeccionSolicitudesProps) {
           {s.estado !== "rechazada" && (
             <Boton
               estilo="peligro"
+              pequeno
               onClick={() => responder(s.id, "rechazada")}
               aria-label={`Rechazar a ${s.artista.nombre}`}
             >
@@ -98,19 +100,19 @@ function SeccionSolicitudes({ festivalId, onCambio }: SeccionSolicitudesProps) {
   const respondidas = solicitudes?.filter((s) => s.estado !== "pendiente") ?? [];
 
   return (
-    <section className="mt-10">
-      <h2 className="text-xl font-semibold">Solicitudes de artistas</h2>
+    <section id="solicitudes" className="mt-12 scroll-mt-6">
+      <h2 className="titular text-3xl">Solicitudes de artistas</h2>
       <MensajeError texto={error} />
       {solicitudes && pendientes.length === 0 && (
         <p className="mt-2 text-slate-700">No hay ninguna por revisar.</p>
       )}
-      <ul className="mt-3 space-y-3">{pendientes.map(pintarSolicitud)}</ul>
+      <ul className="mt-4 divide-y divide-slate-200 bg-white">{pendientes.map(pintarSolicitud)}</ul>
       {respondidas.length > 0 && (
         <details className="mt-3">
-          <summary className="cursor-pointer text-orange-800 underline">
+          <summary className="cursor-pointer enlace">
             Ver las respondidas ({respondidas.length})
           </summary>
-          <ul className="mt-3 space-y-3">{respondidas.map(pintarSolicitud)}</ul>
+          <ul className="mt-4 divide-y divide-slate-200 bg-white">{respondidas.map(pintarSolicitud)}</ul>
         </details>
       )}
     </section>

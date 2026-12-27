@@ -18,24 +18,24 @@ function SeccionCartel({
   onRuta,
 }: SeccionCartelProps) {
   return (
-    <section className="mt-10">
-      <h2 className="text-xl font-semibold">Artistas</h2>
+    <section id="artistas" className="mt-12 scroll-mt-6">
+      <h2 className="titular text-3xl">Artistas</h2>
       {haySesion ? (
         <p className="mt-2 text-slate-700">
           Añade a tu ruta las actuaciones que quieras ver.{" "}
-          <Link to="/mi-ruta" className="text-orange-800 underline">
+          <Link to="/mi-ruta" className="enlace">
             Ver mi ruta
           </Link>
         </p>
       ) : (
         <p className="mt-2 text-slate-700">
-          <Link to="/entrar" className="text-orange-800 underline">
+          <Link to="/entrar" className="enlace">
             Entra en tu cuenta
           </Link>{" "}
           para marcar favoritos y montar tu ruta.
         </p>
       )}
-      <ul className="mt-4 space-y-3">
+      <ul className="mt-4 divide-y divide-slate-200 bg-white">
         {horario.artistas.map((artista) => (
           <ArtistaDelCartel
             key={artista.id}

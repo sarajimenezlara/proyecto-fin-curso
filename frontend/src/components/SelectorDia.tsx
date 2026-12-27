@@ -33,10 +33,10 @@ function SelectorDia({ dias, dia, onCambiar }: SelectorDiaProps) {
           type="button"
           aria-pressed={d === dia}
           onClick={() => onCambiar(d)}
-          className={`rounded-md border px-3 py-1.5 font-medium ${
+          className={`rounded-sm border px-3 py-1.5 font-semibold ${
             d === dia
-              ? "border-slate-900 bg-slate-900 text-white"
-              : "border-slate-400 bg-white hover:bg-slate-100"
+              ? "border-transparent bg-acento text-white"
+              : "border-slate-500 bg-white hover:bg-slate-200"
           }`}
         >
           {formatearDia(d)}

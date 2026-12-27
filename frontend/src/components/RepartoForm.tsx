@@ -54,7 +54,7 @@ function RepartoForm({ festivalId, artistas, onPedir }: RepartoFormProps) {
     return (
       <p>
         Todos los artistas están ya en el horario.{" "}
-        <Link to="/artistas" className="text-orange-800 underline">
+        <Link to="/artistas" className="enlace">
           Añadir otro
         </Link>
       </p>
@@ -69,7 +69,7 @@ function RepartoForm({ festivalId, artistas, onPedir }: RepartoFormProps) {
     >
       <fieldset>
         <legend className="font-medium">Artistas y minutos de concierto</legend>
-        <ul className="mt-1 max-h-64 divide-y divide-slate-200 overflow-y-auto rounded-md border border-slate-400 px-3">
+        <ul className="mt-1 max-h-64 divide-y divide-slate-200 overflow-y-auto rounded-sm border border-slate-400 px-3">
           {artistas.map((a) => (
             <li key={a.id} className="flex items-center justify-between gap-3 py-2">
               <label className="flex min-w-0 items-center gap-2">
@@ -89,7 +89,7 @@ function RepartoForm({ festivalId, artistas, onPedir }: RepartoFormProps) {
                 min={10}
                 max={240}
                 required
-                className="w-20 shrink-0 rounded-md border border-slate-400 px-2 py-1"
+                className="w-20 shrink-0 rounded-sm border border-slate-400 px-2 py-1"
               />
             </li>
           ))}

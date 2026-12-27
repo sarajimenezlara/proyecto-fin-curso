@@ -57,7 +57,7 @@ function DescripcionConIA({ valor, onEscribir }: DescripcionConIAProps) {
           <button
             type="button"
             onClick={deshacer}
-            className="text-orange-800 underline"
+            className="enlace"
           >
             Volver a lo que había
           </button>

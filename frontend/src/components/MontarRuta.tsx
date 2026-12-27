@@ -69,8 +69,8 @@ function MontarRuta({ onGuardada }: MontarRutaProps) {
 
   return (
     <section className="mt-10">
-      <h2 className="text-xl font-semibold">Montar mi ruta</h2>
-      <div className="mt-3 max-w-xl">
+      <h2 className="titular text-3xl">Montar mi ruta</h2>
+      <div className="mt-4 max-w-xl bg-white p-5">
         <Formulario
           textoBoton="Sugerir qué ver"
           textoEnviando="Mirando el horario..."
@@ -113,12 +113,12 @@ function MontarRuta({ onGuardada }: MontarRutaProps) {
           </p>
         )}
         {sugeridas && sugeridas.length > 0 && (
-          <div className="mt-4 rounded-md border border-teal-700 bg-teal-50 p-4">
-            <h3 className="font-semibold">Sugerencia, sin guardar</h3>
+          <div className="mt-4 border-2 border-teal-700 bg-white p-4">
+            <h3 className="titular text-2xl">Sugerencia, sin guardar</h3>
             <ul className="mt-3 space-y-3">
               {sugeridas.map((a) => (
                 <li key={a.id}>
-                  <p className="font-medium">{a.artista}</p>
+                  <p className="titular text-xl">{a.artista}</p>
                   <p>
                     {formatearMomento(a)}, {a.escenario}
                   </p>

@@ -136,9 +136,9 @@ function SeccionHorario({
   const actual = editando === "nueva" ? undefined : (editando ?? undefined);
 
   return (
-    <section className="mt-10">
+    <section id="horario" className="mt-12 scroll-mt-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">Horario</h2>
+        <h2 className="titular text-3xl">Horario</h2>
         {puedeEditar && hayEscenarios && !propuesta && (
           <div className="flex flex-wrap gap-3">
             <Boton onClick={() => abrir("nueva")}>Añadir una actuación</Boton>
@@ -231,7 +231,7 @@ function SeccionHorario({
           {artistas.length === 0 ? (
             <p>
               Todavía no hay artistas.{" "}
-              <Link to="/artistas" className="text-orange-800 underline">
+              <Link to="/artistas" className="enlace">
                 Añade el primero
               </Link>
             </p>

@@ -16,11 +16,13 @@ function FestivalNuevoPage({ onCambio }: FestivalNuevoPageProps) {
 
   return (
     <div className="max-w-xl">
-      <h1 className="text-3xl font-bold">Crear un festival</h1>
+      <h1 className="titular text-5xl">Crear un festival</h1>
       <p className="mb-6 mt-2 text-slate-700">
         Se guarda como borrador. Solo lo verá tu equipo hasta que lo publiques.
       </p>
-      <FestivalForm onGuardar={guardar} onCancelar={() => navigate("/")} />
+      <div className="bg-white p-5 sm:p-6">
+        <FestivalForm onGuardar={guardar} onCancelar={() => navigate("/")} />
+      </div>
     </div>
   );
 }

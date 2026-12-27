@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ArtistaDelCartel as Artista } from "../types/Artista";
 import type { Escenario } from "../types/Festival";
 import type { ActuacionConRuta } from "../types/Horario";
+import { colorDeEscenario } from "../utils/colores";
 import { formatearDia } from "../utils/fechas";
 import BotonFavorito from "./BotonFavorito";
 import BotonRuta from "./BotonRuta";
@@ -27,10 +28,10 @@ function ArtistaDelCartel({
   const unica = actuaciones.length === 1 ? actuaciones[0] : null;
 
   return (
-    <li className="rounded-md border border-slate-200 bg-white p-4">
+    <li className="p-4">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="font-semibold">{artista.nombre}</h3>
+          <h3 className="titular text-2xl">{artista.nombre}</h3>
           <p className="text-slate-700">
             {artista.generos.map((g) => g.nombre).join(", ")}
           </p>
@@ -54,7 +55,12 @@ function ArtistaDelCartel({
           <li key={a.id} className="flex items-start justify-between gap-3">
             <p>
               {formatearDia(a.dia)}, de {a.hora_inicio} a {a.hora_fin},{" "}
-              {escenarios.find((e) => e.id === a.escenario_id)?.nombre}
+              <span
+                className="inline-block px-1.5 font-medium"
+                style={{ backgroundColor: colorDeEscenario(escenarios, a.escenario_id) }}
+              >
+                {escenarios.find((e) => e.id === a.escenario_id)?.nombre}
+              </span>
             </p>
             {haySesion && !unica && (
               <BotonRuta actuacion={a} onRuta={onRuta} onAviso={setAviso} />

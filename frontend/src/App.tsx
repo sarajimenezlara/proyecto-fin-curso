@@ -58,9 +58,9 @@ function App() {
   const entrar = <Navigate to="/entrar" replace />;
 
   return (
-    <div className="min-h-screen bg-stone-50 text-slate-900">
+    <div className="min-h-screen bg-slate-100 text-tinta">
       <Cabecera usuario={usuario} onSalir={handleSalir} />
-      <main className="mx-auto max-w-4xl px-4 py-10">
+      <main className="mx-auto max-w-5xl px-4 py-8 sm:py-10">
         <MensajeError texto={error} />
         {cargando ? (
           <p>Cargando...</p>
@@ -107,7 +107,7 @@ function App() {
               path="/cuentas"
               element={usuario ? <CuentasPage adminId={usuario.id} /> : entrar}
             />
-            <Route path="*" element={<h1 className="text-3xl font-bold">Esta página no existe</h1>} />
+            <Route path="*" element={<h1 className="titular text-5xl">Esta página no existe</h1>} />
           </Routes>
         )}
       </main>

@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import Boton from "../components/Boton";
+import ListaPorNoches from "../components/ListaPorNoches";
 import MensajeError from "../components/MensajeError";
 import MontarRuta from "../components/MontarRuta";
 import { mensajeDeError } from "../services/api";
 import { getMiRuta, quitarDeRuta } from "../services/rutaApi";
 import type { ActuacionDeRuta } from "../types/Horario";
-import { formatearMomento } from "../utils/fechas";
+import { formatearHorasDeNoche } from "../utils/fechas";
 
 // Las actuaciones que quiere ver quien ha iniciado sesión, por orden de hora
 function MiRutaPage() {
@@ -43,24 +44,14 @@ function MiRutaPage() {
 
   function pintarActuacion(a: ActuacionDeRuta) {
     return (
-      <li
-        key={a.id}
-        className="flex items-start justify-between gap-3 rounded-md border border-slate-200 bg-white p-4"
-      >
-        <div className="max-w-lg">
-          <p className="font-semibold">{a.artista}</p>
-          <p>{formatearMomento(a)}</p>
-          <p className="text-slate-700">
-            {a.escenario}, en{" "}
-            <Link
-              to={`/festivales/${a.festival_id}`}
-              className="text-orange-800 underline"
-            >
-              {a.festival}
-            </Link>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="titular text-2xl">{a.artista}</p>
+          <p className="mt-1">
+            {formatearHorasDeNoche(a)}, {a.escenario}
           </p>
           {a.coincide_con.length > 0 && (
-            <p className="mt-2 text-red-800">
+            <p className="mt-2 font-medium text-red-800">
               Coincide con {a.coincide_con.join(" y con ")}
             </p>
           )}
@@ -71,9 +62,9 @@ function MiRutaPage() {
           onClick={() => quitar(a.id)}
           aria-label={`Quitar de mi ruta: ${a.artista}`}
         >
-          Quitar de mi ruta
+          Quitar
         </Boton>
-      </li>
+      </div>
     );
   }
 
@@ -86,25 +77,29 @@ function MiRutaPage() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold">Mi ruta</h1>
+      <h1 className="titular text-5xl">Mi ruta</h1>
       <MensajeError texto={error} />
       {proximas.length === 0 && (
         <p className="mt-3 text-slate-700">
           No tienes ninguna actuación pendiente. Abre un{" "}
-          <Link to="/" className="text-orange-800 underline">
+          <Link to="/" className="enlace">
             festival
           </Link>{" "}
           y añade a tu ruta las que quieras ver.
         </p>
       )}
-      <ul className="mt-6 space-y-3">{proximas.map(pintarActuacion)}</ul>
+      <div className="mt-6">
+        <ListaPorNoches actuaciones={proximas}>{pintarActuacion}</ListaPorNoches>
+      </div>
       <MontarRuta onGuardada={recargar} />
       {terminadas.length > 0 && (
         <details className="mt-6">
-          <summary className="cursor-pointer text-orange-800 underline">
+          <summary className="cursor-pointer enlace">
             Ver las que ya han pasado ({terminadas.length})
           </summary>
-          <ul className="mt-3 space-y-3">{terminadas.map(pintarActuacion)}</ul>
+          <div className="mt-4">
+            <ListaPorNoches actuaciones={terminadas}>{pintarActuacion}</ListaPorNoches>
+          </div>
         </details>
       )}
     </>

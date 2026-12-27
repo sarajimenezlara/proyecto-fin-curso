@@ -102,24 +102,25 @@ function SeccionPersonal({ festival }: { festival: FestivalCompleto }) {
   const turnoAbierto = edicion?.turno;
 
   return (
-    <section className="mt-10">
-      <h2 className="text-xl font-semibold">Personal y turnos</h2>
+    <section id="personal" className="mt-12 scroll-mt-6">
+      <h2 className="titular text-3xl">Personal y turnos</h2>
       <MensajeError texto={error} />
       {!personal && !error && <p className="mt-2">Cargando personal...</p>}
       {personal?.length === 0 && (
         <p className="mt-2 text-slate-700">Todavía no hay nadie en el equipo.</p>
       )}
-      <ul className="mt-3 space-y-3">
+      <ul className="mt-4 divide-y divide-slate-200 bg-white">
         {personal?.map((t) => (
-          <li key={t.id} className="rounded-md border border-slate-200 bg-white p-4">
+          <li key={t.id} className="p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="font-medium">{t.nombre}</p>
+                <p className="titular text-2xl">{t.nombre}</p>
                 <p className="break-words text-slate-700">{t.email}</p>
               </div>
               <div className="flex gap-2">
                 <Boton
                   estilo="secundario"
+                  pequeno
                   onClick={() => abrir({ trabajador: t })}
                   aria-label={`Añadir un turno a ${t.nombre}`}
                 >
@@ -127,6 +128,7 @@ function SeccionPersonal({ festival }: { festival: FestivalCompleto }) {
                 </Boton>
                 <Boton
                   estilo="peligro"
+                  pequeno
                   onClick={() => handleQuitar(t)}
                   aria-label={`Quitar a ${t.nombre}`}
                 >
@@ -152,7 +154,7 @@ function SeccionPersonal({ festival }: { festival: FestivalCompleto }) {
                       type="button"
                       onClick={() => abrir({ trabajador: t, turno })}
                       aria-label={`Cambiar el turno de ${t.nombre} en ${turno.zona}`}
-                      className="text-orange-800 underline"
+                      className="enlace"
                     >
                       Cambiar
                     </button>
@@ -167,7 +169,7 @@ function SeccionPersonal({ festival }: { festival: FestivalCompleto }) {
       {personal && (
         <div className="mt-4">
           {anadiendo ? (
-            <div className="max-w-md rounded-md border border-slate-200 bg-white p-4">
+            <div className="max-w-md bg-white p-4">
               <Formulario
                 textoBoton="Añadir"
                 onGuardar={handleAnadir}

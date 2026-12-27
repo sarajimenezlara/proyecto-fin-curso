@@ -39,12 +39,12 @@ function CuentasPage({ adminId }: { adminId: number }) {
 
   return (
     <section>
-      <h1 className="mb-6 text-3xl font-bold">Cuentas</h1>
+      <h1 className="mb-6 titular text-5xl">Cuentas</h1>
       <MensajeError texto={error} />
       {cargando ? (
         <p>Cargando cuentas...</p>
       ) : (
-        <div className="overflow-x-auto rounded-md border border-slate-200 bg-white">
+        <div className="overflow-x-auto bg-white">
           <table className="w-full text-left">
             <thead className="bg-slate-100">
               <tr>
@@ -68,7 +68,7 @@ function CuentasPage({ adminId }: { adminId: number }) {
                         type="button"
                         onClick={() => handleActivo(c)}
                         aria-label={`${c.activo ? "Bloquear" : "Desbloquear"} a ${c.nombre}`}
-                        className="font-semibold text-orange-800 underline"
+                        className="enlace"
                       >
                         {c.activo ? "Bloquear" : "Desbloquear"}
                       </button>

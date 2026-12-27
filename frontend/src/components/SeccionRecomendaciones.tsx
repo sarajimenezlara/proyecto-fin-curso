@@ -14,8 +14,8 @@ function SeccionRecomendaciones({ festivalId }: { festivalId: number }) {
   }
 
   return (
-    <section className="mt-10">
-      <h2 className="text-xl font-semibold">Recomendación de artistas</h2>
+    <section id="recomendacion" className="mt-12 scroll-mt-6">
+      <h2 className="titular text-3xl">Recomendación de artistas</h2>
       <div className="mt-3 max-w-xl">
         <Formulario
           textoBoton="Recomendación"
@@ -39,13 +39,13 @@ function SeccionRecomendaciones({ festivalId }: { festivalId: number }) {
         )}
         {recomendados && recomendados.length > 0 && (
           <>
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-4 divide-y divide-slate-200 bg-white">
               {recomendados.map(({ artista, motivo, ha_pedido_participar }) => (
                 <li
                   key={artista.id}
-                  className="rounded-md border border-slate-200 bg-white p-4"
+                  className="p-4"
                 >
-                  <p className="font-semibold">{artista.nombre}</p>
+                  <p className="titular text-2xl">{artista.nombre}</p>
                   <p className="text-slate-700">
                     {artista.generos.map((g) => g.nombre).join(", ") || "Sin géneros"}
                     {ha_pedido_participar && ". Ha pedido participar"}

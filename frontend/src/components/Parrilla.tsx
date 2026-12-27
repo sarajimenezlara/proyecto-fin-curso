@@ -1,5 +1,6 @@
 import type { Escenario } from "../types/Festival";
 import type { ActuacionConRuta } from "../types/Horario";
+import { colorDeEscenario } from "../utils/colores";
 import { aHora, aTramo, repartirEnCarriles, type Bloque } from "../utils/horario";
 
 const ALTO_MINUTO = 1.4; // píxeles que ocupa un minuto
@@ -43,15 +44,27 @@ function Parrilla({
     height: (hasta - desde) * ALTO_MINUTO,
   });
 
+  const tono = (escenarioId: number) => colorDeEscenario(escenarios, escenarioId);
+
   function pintarBloque(bloque: Bloque<ActuacionConRuta>, carriles: number) {
     const { actuacion, desde, hasta, carril } = bloque;
     const revisar = conRevision.has(actuacion.id);
     const propuesta = propuestas?.has(actuacion.id) ?? false;
-    const color = revisar ? "bg-red-700" : propuesta ? "bg-teal-700" : "bg-slate-700";
-    const estilo = `flex h-full w-full flex-col justify-start overflow-hidden rounded px-2 py-0.5 text-left text-sm leading-tight text-white ${color}`;
+    // Lo que pide atención va en un color fuerte, y el resto, en el de su escenario
+    const color = revisar
+      ? "bg-red-700 text-white"
+      : propuesta
+        ? "bg-teal-700 text-white"
+        : actuacion.en_ruta
+          ? "bg-acento text-white"
+          : "text-tinta";
+    const fondo = {
+      backgroundColor: color === "text-tinta" ? tono(actuacion.escenario_id) : undefined,
+    };
+    const estilo = `flex h-full w-full flex-col justify-start overflow-hidden rounded-sm px-2 py-1 text-left text-sm leading-tight ${color}`;
     const texto = (
       <>
-        <span className="w-full truncate font-semibold">{actuacion.artista}</span>
+        <span className="titular w-full truncate pb-0.5 text-base">{actuacion.artista}</span>
         <span>
           {actuacion.hora_inicio} a {actuacion.hora_fin}
           {revisar && ", revisar"}
@@ -75,12 +88,15 @@ function Parrilla({
           <button
             type="button"
             onClick={() => onElegir(actuacion)}
-            className={`${estilo} ${revisar ? "hover:bg-red-800" : "hover:bg-slate-800"}`}
+            className={`${estilo} hover:brightness-90`}
+            style={fondo}
           >
             {texto}
           </button>
         ) : (
-          <div className={estilo}>{texto}</div>
+          <div className={estilo} style={fondo}>
+            {texto}
+          </div>
         )}
       </li>
     );
@@ -88,7 +104,7 @@ function Parrilla({
 
   return (
     // Con muchos escenarios se desplaza la parrilla, no la página entera
-    <div className="overflow-x-auto rounded-md border border-slate-300 bg-white">
+    <div className="overflow-x-auto border border-slate-300 bg-white">
       <div
         className="grid"
         style={{
@@ -102,9 +118,10 @@ function Parrilla({
           <div
             key={escenario.id}
             className="border-b border-l border-slate-300 px-3 py-2"
+            style={{ backgroundColor: tono(escenario.id) }}
           >
-            <h3 className="font-semibold">{escenario.nombre}</h3>
-            <p className="text-sm text-slate-600">
+            <h3 className="titular text-xl">{escenario.nombre}</h3>
+            <p className="text-sm">
               Abre de {escenario.hora_apertura} a {escenario.hora_cierre}
             </p>
           </div>
@@ -114,7 +131,7 @@ function Parrilla({
           {horas.map((h) => (
             <span
               key={h}
-              className="absolute right-2 text-sm text-slate-600"
+              className="absolute right-2 text-sm font-medium text-slate-600"
               style={{ top: (h - primera) * ALTO_MINUTO }}
             >
               {aHora(h)}
@@ -122,10 +139,10 @@ function Parrilla({
           ))}
         </div>
         {columnas.map(({ escenario, abierto, bloques, carriles }) => (
-          // El fondo gris son las horas en que el escenario está cerrado
+          // El fondo rayado son las horas en que el escenario está cerrado
           <div
             key={escenario.id}
-            className="relative border-l border-slate-300 bg-slate-200"
+            className="relative rayado border-l border-slate-300"
             style={{ height: alto }}
           >
             <div

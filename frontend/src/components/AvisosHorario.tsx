@@ -12,8 +12,8 @@ function AvisosHorario({ conflictos, onVerDia }: AvisosHorarioProps) {
     // role="status": el lector de pantalla lee los cambios al guardar
     <div role="status">
       {conflictos.length > 0 && (
-        <div className="mt-3 rounded-md border border-red-300 bg-red-50 p-4 text-red-900">
-          <p className="font-semibold">
+        <div className="mt-3 rounded-sm border border-red-300 bg-red-50 p-4 text-red-900">
+          <p className="titular text-xl">
             {conflictos.length === 1
               ? "Hay 1 cosa que revisar"
               : `Hay ${conflictos.length} cosas que revisar`}

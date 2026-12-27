@@ -60,14 +60,14 @@ function ArtistasPage() {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold">Artistas</h1>
+        <h1 className="titular text-5xl">Artistas</h1>
         {editando !== "nuevo" && (
           <Boton onClick={() => setEditando("nuevo")}>Añadir un artista</Boton>
         )}
       </div>
       {editando === "nuevo" && (
-        <section className="mt-6 rounded-md border border-slate-200 bg-white p-5">
-          <h2 className="mb-4 text-xl font-semibold">Artista nuevo</h2>
+        <section className="mt-6 bg-white p-5">
+          <h2 className="mb-4 titular text-3xl">Artista nuevo</h2>
           <ArtistaForm
             generos={generos}
             onGuardar={(datos) => guardar(datos)}
@@ -83,14 +83,14 @@ function ArtistasPage() {
         type="search"
         value={busqueda}
         onChange={(e) => setBusqueda(e.target.value)}
-        className="mt-1 w-full max-w-sm rounded-md border border-slate-400 bg-white px-3 py-2"
+        className="mt-1 w-full max-w-sm rounded-sm border border-slate-500 bg-white px-3 py-2"
       />
       {encontrados.length === 0 && (
         <p className="mt-4 text-slate-700">No hay artistas con esa búsqueda.</p>
       )}
-      <ul className="mt-5 space-y-3">
+      <ul className="mt-5 divide-y divide-slate-200 bg-white">
         {encontrados.map((a) => (
-          <li key={a.id} className="rounded-md border border-slate-200 bg-white p-5">
+          <li key={a.id} className="p-5">
             {editando === a.id ? (
               <ArtistaForm
                 artista={a}
@@ -99,43 +99,45 @@ function ArtistasPage() {
                 onCancelar={() => setEditando(null)}
               />
             ) : (
-              <div className="flex items-start justify-between gap-3">
-                <div className="max-w-xl">
-                  <h2 className="text-lg font-semibold">{a.nombre}</h2>
-                  <p className="text-slate-700">
-                    {a.generos.map((g) => g.nombre).join(", ") || "Sin géneros"}
-                  </p>
-                  {a.descripcion && <p className="mt-2">{a.descripcion}</p>}
-                  <p className="mt-2 text-slate-700">
-                    Montaje: {a.minutos_montaje} min
-                    {a.necesidades_tecnicas && `. Necesita: ${a.necesidades_tecnicas}`}
-                  </p>
-                </div>
-                <div className="flex shrink-0 flex-col items-end gap-2">
-                  <BotonFavorito
-                    tipo="artista"
-                    id={a.id}
-                    nombre={a.nombre}
-                    favorito={a.favorito}
-                  />
-                  {a.puede_editar ? (
-                    <Boton
-                      estilo="secundario"
-                      pequeno
-                      onClick={() => setEditando(a.id)}
-                      aria-label={`Cambiar a ${a.nombre}`}
-                    >
-                      Cambiar
-                    </Boton>
-                  ) : (
-                    <p className="max-w-32 text-right text-sm text-slate-600">
-                      {a.tiene_cuenta
-                        ? "Gestiona su propia ficha"
-                        : "Ficha de otro organizador"}
+              <>
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="titular text-2xl">{a.nombre}</h2>
+                    <p className="text-slate-700">
+                      {a.generos.map((g) => g.nombre).join(", ") || "Sin géneros"}
                     </p>
-                  )}
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-2">
+                    <BotonFavorito
+                      tipo="artista"
+                      id={a.id}
+                      nombre={a.nombre}
+                      favorito={a.favorito}
+                    />
+                    {a.puede_editar ? (
+                      <Boton
+                        estilo="secundario"
+                        pequeno
+                        onClick={() => setEditando(a.id)}
+                        aria-label={`Cambiar a ${a.nombre}`}
+                      >
+                        Cambiar
+                      </Boton>
+                    ) : (
+                      <p className="max-w-32 text-right text-sm text-slate-600">
+                        {a.tiene_cuenta
+                          ? "Gestiona su propia ficha"
+                          : "Ficha de otro organizador"}
+                      </p>
+                    )}
+                  </div>
                 </div>
-              </div>
+                {a.descripcion && <p className="mt-2 max-w-2xl">{a.descripcion}</p>}
+                <p className="mt-2 text-slate-700">
+                  Montaje: {a.minutos_montaje} min
+                  {a.necesidades_tecnicas && `. Necesita: ${a.necesidades_tecnicas}`}
+                </p>
+              </>
             )}
           </li>
         ))}

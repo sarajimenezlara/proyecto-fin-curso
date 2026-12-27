@@ -22,15 +22,18 @@ function Cabecera({ usuario, onSalir }: CabeceraProps) {
   ].filter((e) => e.visible);
 
   return (
-    <header className="bg-slate-900 text-white">
-      <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-4">
+    <header className="bg-tinta text-white [&_:focus-visible]:outline-white">
+      {/* En el móvil, los enlaces van debajo del nombre para que quepan */}
+      <div
+        className={`mx-auto flex max-w-5xl justify-between gap-x-6 gap-y-3 px-4 py-4 sm:flex-row sm:items-center ${usuario ? "flex-col-reverse" : "items-center"}`}
+      >
         <nav aria-label="Principal" className="flex flex-wrap gap-x-5 gap-y-2">
           {enlaces.map((e) => (
             <NavLink
               key={e.ruta}
               to={e.ruta}
               className={({ isActive }) =>
-                isActive ? "font-bold underline underline-offset-8" : "hover:underline"
+                isActive ? "font-bold underline decoration-2 underline-offset-8" : "hover:underline"
               }
             >
               {e.texto}
@@ -38,12 +41,12 @@ function Cabecera({ usuario, onSalir }: CabeceraProps) {
           ))}
         </nav>
         {usuario ? (
-          <div className="flex items-center gap-4">
+          <div className="flex items-center justify-between gap-4">
             <span>{usuario.nombre}</span>
             <button
               type="button"
               onClick={onSalir}
-              className="rounded-md border border-slate-500 px-3 py-1 hover:bg-slate-800"
+              className="rounded-sm border border-slate-500 px-3 py-1 hover:bg-slate-800"
             >
               Salir
             </button>
@@ -51,7 +54,7 @@ function Cabecera({ usuario, onSalir }: CabeceraProps) {
         ) : (
           <Link
             to="/entrar"
-            className="rounded-md border border-slate-500 px-3 py-1 hover:bg-slate-800"
+            className="rounded-sm border border-slate-500 px-3 py-1 hover:bg-slate-800"
           >
             Entrar
           </Link>

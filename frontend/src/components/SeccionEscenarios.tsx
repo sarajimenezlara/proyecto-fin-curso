@@ -2,6 +2,7 @@ import { useState } from "react";
 import { mensajeDeError } from "../services/api";
 import { borrarEscenario, guardarEscenario } from "../services/festivalesApi";
 import type { DatosEscenario, Escenario } from "../types/Festival";
+import { colorDeEscenario } from "../utils/colores";
 import Boton from "./Boton";
 import EscenarioForm from "./EscenarioForm";
 import MensajeError from "./MensajeError";
@@ -41,15 +42,15 @@ function SeccionEscenarios({
   }
 
   return (
-    <section className="mt-10">
-      <h2 className="text-xl font-semibold">Escenarios</h2>
+    <section id="escenarios" className="mt-12 scroll-mt-6">
+      <h2 className="titular text-3xl">Escenarios</h2>
       <MensajeError texto={error} />
       {escenarios.length === 0 && (
         <p className="mt-2 text-slate-700">Todavía no hay escenarios.</p>
       )}
-      <ul className="mt-3 space-y-3">
+      <ul className="mt-4 divide-y divide-slate-200 bg-white">
         {escenarios.map((e) => (
-          <li key={e.id} className="rounded-md border border-slate-200 bg-white p-4">
+          <li key={e.id} className="p-4">
             {editando === e.id ? (
               <EscenarioForm
                 escenario={e}
@@ -57,18 +58,24 @@ function SeccionEscenarios({
                 onCancelar={() => setEditando(null)}
               />
             ) : (
-              <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="font-medium">{e.nombre}</p>
-                  <p className="text-slate-700">
+                  <p
+                    className="titular inline-block px-2 py-1 text-xl"
+                    style={{ backgroundColor: colorDeEscenario(escenarios, e.id) }}
+                  >
+                    {e.nombre}
+                  </p>
+                  <p className="mt-1 text-slate-700">
                     {e.aforo.toLocaleString("es-ES")} personas, de {e.hora_apertura}{" "}
                     a {e.hora_cierre}
                   </p>
                 </div>
                 {puedeEditar && (
-                  <div className="flex gap-2">
+                  <div className="flex shrink-0 gap-2">
                     <Boton
                       estilo="secundario"
+                      pequeno
                       onClick={() => setEditando(e.id)}
                       aria-label={`Cambiar el escenario ${e.nombre}`}
                     >
@@ -76,6 +83,7 @@ function SeccionEscenarios({
                     </Boton>
                     <Boton
                       estilo="peligro"
+                      pequeno
                       onClick={() => borrar(e)}
                       aria-label={`Borrar el escenario ${e.nombre}`}
                     >
@@ -91,7 +99,7 @@ function SeccionEscenarios({
       {puedeEditar && (
         <div className="mt-4">
           {editando === "nuevo" ? (
-            <div className="rounded-md border border-slate-200 bg-white p-4">
+            <div className="bg-white p-4">
               <EscenarioForm
                 onGuardar={(datos) => guardar(datos)}
                 onCancelar={() => setEditando(null)}

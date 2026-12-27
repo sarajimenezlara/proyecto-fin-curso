@@ -17,13 +17,13 @@ function Dialogo({ titulo, children, onCerrar }: DialogoProps) {
       ref={ref}
       onClose={onCerrar}
       aria-labelledby="titulo-dialogo"
-      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-md bg-white p-6 text-slate-900 backdrop:bg-slate-900/60"
+      className="m-auto w-[calc(100%-2rem)] max-w-lg rounded-sm bg-white p-6 text-tinta backdrop:bg-tinta/70"
     >
       <div className="mb-4 flex items-start justify-between gap-4">
-        <h2 id="titulo-dialogo" className="text-xl font-semibold">
+        <h2 id="titulo-dialogo" className="titular text-3xl">
           {titulo}
         </h2>
-        <Boton estilo="secundario" onClick={() => ref.current?.close()}>
+        <Boton estilo="secundario" pequeno onClick={() => ref.current?.close()}>
           Cerrar
         </Boton>
       </div>

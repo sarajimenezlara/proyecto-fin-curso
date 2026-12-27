@@ -1,1 +1,60 @@
 @import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
+
+@theme {
+  --font-sans: "Archivo Variable", system-ui, sans-serif;
+  --color-tinta: #0f1424;
+}
+
+/* El acento es el color de los botones y los enlaces. En la página de un
+   festival es el color de ese festival, y en el resto, la tinta. */
+@theme inline {
+  --color-acento: var(--acento);
+}
+
+:root {
+  --acento: var(--color-tinta);
+}
+
+/* Letra estrecha y gruesa, como la de los carteles */
+@utility titular {
+  font-stretch: 72%;
+  font-weight: 800;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+@utility enlace {
+  color: var(--acento);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+/* Las horas en que un escenario está cerrado */
+@utility rayado {
+  background: linear-gradient(
+      135deg,
+      var(--color-slate-200) 25%,
+      #fff 25% 50%,
+      var(--color-slate-200) 50% 75%,
+      #fff 75%
+    )
+    0 0 / 10px 10px;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--acento);
+    outline-offset: 2px;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 1.1rem;
+    height: 1.1rem;
+    accent-color: var(--acento);
+  }
+}

@@ -51,6 +51,22 @@ export function formatearHoras(inicio: string, fin: string): string {
   return `de ${inicio} a ${fin}${fin <= inicio ? " del día siguiente" : ""}`;
 }
 
+// "2027-01-02" -> { semana: "sáb", numero: "2", mes: "ene 2027" }
+export function partesDeFecha(dia: string): {
+  semana: string;
+  numero: string;
+  mes: string;
+} {
+  const fecha = new Date(`${dia}T00:00`);
+  const parte = (opciones: Intl.DateTimeFormatOptions) =>
+    fecha.toLocaleDateString("es-ES", opciones);
+  return {
+    semana: parte({ weekday: "short" }),
+    numero: parte({ day: "numeric" }),
+    mes: `${parte({ month: "short" })} ${fecha.getFullYear()}`,
+  };
+}
+
 type Momento = { dia: string; fecha: string; hora_inicio: string; hora_fin: string };
 
 // Cuándo es una actuación, con el día real aunque cuente como la noche anterior:
@@ -58,4 +74,10 @@ type Momento = { dia: string; fecha: string; hora_inicio: string; hora_fin: stri
 export function formatearMomento(a: Momento): string {
   const madrugada = a.fecha === a.dia ? "" : ", de madrugada";
   return `${formatearDiaLargo(a.fecha)}${madrugada}, de ${a.hora_inicio} a ${a.hora_fin}`;
+}
+
+// Solo la hora, para cuando la noche ya se ve al lado: "de 01:30 a 02:30, de madrugada"
+export function formatearHorasDeNoche(a: Momento): string {
+  const madrugada = a.fecha === a.dia ? "" : ", de madrugada";
+  return `de ${a.hora_inicio} a ${a.hora_fin}${madrugada}`;
 }

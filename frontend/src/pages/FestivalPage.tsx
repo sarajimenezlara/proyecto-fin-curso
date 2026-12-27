@@ -1,10 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useNavigate, useParams } from "react-router";
 import Boton from "../components/Boton";
 import BotonFavorito from "../components/BotonFavorito";
 import FestivalForm from "../components/FestivalForm";
+import IndiceFestival from "../components/IndiceFestival";
 import MensajeError from "../components/MensajeError";
 import PedirParticipar from "../components/PedirParticipar";
+import PosterFestival from "../components/PosterFestival";
 import SeccionEscenarios from "../components/SeccionEscenarios";
 import SeccionHorario from "../components/SeccionHorario";
 import SeccionPersonal from "../components/SeccionPersonal";
@@ -19,7 +21,7 @@ import {
 } from "../services/festivalesApi";
 import type { DatosFestival, FestivalCompleto } from "../types/Festival";
 import type { Usuario } from "../types/Usuario";
-import { formatearFechas } from "../utils/fechas";
+import { coloresDeFestival } from "../utils/colores";
 
 type FestivalPageProps = {
   usuario: Usuario | null;
@@ -97,40 +99,49 @@ function FestivalPage({ usuario, onCambio }: FestivalPageProps) {
   if (editando) {
     return (
       <div className="max-w-xl">
-        <h1 className="mb-6 text-3xl font-bold">Cambiar {festival.nombre}</h1>
-        <FestivalForm
-          festival={festival}
-          onGuardar={guardar}
-          onCancelar={() => setEditando(false)}
-        />
+        <h1 className="mb-6 titular text-5xl">Cambiar {festival.nombre}</h1>
+        <div className="bg-white p-5 sm:p-6">
+          <FestivalForm
+            festival={festival}
+            onGuardar={guardar}
+            onCancelar={() => setEditando(false)}
+          />
+        </div>
       </div>
     );
   }
 
+  // Los botones y los enlaces de la página usan el color del festival
+  const acento = {
+    "--acento": coloresDeFestival(festival.id).fondo,
+  } as CSSProperties;
+
   return (
-    <>
+    <div style={acento}>
       {!publicado && (
-        <p className="mb-4 rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900">
+        <p className="mb-4 bg-amber-200 px-4 py-2 font-medium text-tinta">
           Borrador: solo lo ve el equipo del festival.
         </p>
       )}
-      <div className="flex items-start justify-between gap-3">
-        <h1 className="text-3xl font-bold">{festival.nombre}</h1>
-        {usuario && publicado && (
-          <BotonFavorito
-            tipo="festival"
-            id={festival.id}
-            nombre={festival.nombre}
-            favorito={festival.favorito}
-          />
-        )}
-      </div>
-      <p className="mt-2 text-slate-700">
-        {formatearFechas(festival.fecha_inicio, festival.fecha_fin)}, {festival.lugar}
-      </p>
-      <p className="text-slate-700">{festival.tipo_musica}</p>
+      <PosterFestival
+        festival={festival}
+        titulo={<h1 className="titular text-6xl sm:text-7xl">{festival.nombre}</h1>}
+        accion={
+          usuario &&
+          publicado && (
+            <BotonFavorito
+              tipo="festival"
+              id={festival.id}
+              nombre={festival.nombre}
+              favorito={festival.favorito}
+            />
+          )
+        }
+      />
       {festival.descripcion && (
-        <p className="mt-4 max-w-2xl whitespace-pre-line">{festival.descripcion}</p>
+        <p className="mt-6 max-w-2xl whitespace-pre-line text-lg">
+          {festival.descripcion}
+        </p>
       )}
 
       {(esOrganizador || puedeRetirar) && (
@@ -159,6 +170,7 @@ function FestivalPage({ usuario, onCambio }: FestivalPageProps) {
         <MensajeError texto={error} />
       </div>
 
+      {esOrganizador && <IndiceFestival />}
       {usuario?.rol === "artista" && admiteSolicitudes && (
         <PedirParticipar festivalId={festival.id} />
       )}
@@ -179,7 +191,7 @@ function FestivalPage({ usuario, onCambio }: FestivalPageProps) {
         onCambio={recargar}
       />
       {esOrganizador && <SeccionPersonal festival={festival} />}
-    </>
+    </div>
   );
 }
 

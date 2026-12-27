@@ -48,13 +48,13 @@ function PedirParticipar({ festivalId }: { festivalId: number }) {
   return (
     <section
       aria-label="Tu participación"
-      className="mt-6 max-w-xl rounded-md border border-slate-200 bg-white p-4"
+      className="mt-6 max-w-xl bg-white p-4"
     >
       <div role="status">
         {solicitud && (
           <p>
             {TEXTOS[solicitud.estado]}{" "}
-            <Link to="/mis-actuaciones" className="text-orange-800 underline">
+            <Link to="/mis-actuaciones" className="enlace">
               Ver mis solicitudes
             </Link>
           </p>

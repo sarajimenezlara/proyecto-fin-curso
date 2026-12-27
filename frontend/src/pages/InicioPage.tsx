@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import BotonFavorito from "../components/BotonFavorito";
+import FilaFestival from "../components/FilaFestival";
 import MensajeError from "../components/MensajeError";
+import PosterFestival from "../components/PosterFestival";
 import TusFestivales from "../components/TusFestivales";
 import { mensajeDeError } from "../services/api";
 import { getFestivales } from "../services/festivalesApi";
 import type { Festival } from "../types/Festival";
 import type { Usuario } from "../types/Usuario";
-import { formatearFechas } from "../utils/fechas";
 
 // Página principal: la ve todo el mundo, con cuenta o sin ella
 function InicioPage({ usuario }: { usuario: Usuario | null }) {
@@ -30,43 +31,69 @@ function InicioPage({ usuario }: { usuario: Usuario | null }) {
     return () => controller.abort();
   }, []);
 
+  const proximos = festivales.filter((f) => !f.terminado);
+  const celebrados = festivales.filter((f) => f.terminado);
+
   return (
     <>
-      <h1 className="mb-8 text-3xl font-bold">Festivales</h1>
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="titular text-5xl">Festivales</h1>
+        {usuario && (
+          <Link
+            to="/festivales/nuevo"
+            className="rounded-sm bg-acento px-4 py-2 font-semibold text-white hover:brightness-90"
+          >
+            Crear un festival
+          </Link>
+        )}
+      </div>
       {usuario && <TusFestivales participaciones={usuario.participaciones} />}
-      <h2 className="text-xl font-semibold">Publicados</h2>
+
+      <h2 className="titular text-3xl">Próximos</h2>
       <MensajeError texto={error} />
       {cargando && <p className="mt-3">Cargando festivales...</p>}
-      {!cargando && !error && festivales.length === 0 && (
-        <p className="mt-3 text-slate-700">Todavía no hay festivales publicados.</p>
+      {!cargando && !error && proximos.length === 0 && (
+        <p className="mt-3 text-slate-700">No hay ningún festival próximo.</p>
       )}
-      <ul className="mt-3 space-y-4">
-        {festivales.map((f) => (
-          <li key={f.id} className="rounded-md border border-slate-200 bg-white p-5">
-            <div className="flex items-start justify-between gap-3">
-              <h3 className="text-lg font-semibold">
-                <Link to={`/festivales/${f.id}`} className="text-orange-800 underline">
-                  {f.nombre}
-                </Link>
-              </h3>
-              {usuario && (
-                <BotonFavorito
-                  tipo="festival"
-                  id={f.id}
-                  nombre={f.nombre}
-                  favorito={f.favorito}
-                />
-              )}
-            </div>
-            <p className="text-slate-700">
-              {formatearFechas(f.fecha_inicio, f.fecha_fin)}, {f.lugar}
-            </p>
-            <p className="text-slate-700">{f.tipo_musica}</p>
-            {f.terminado && <p className="text-slate-700">Ya se ha celebrado</p>}
-            {f.descripcion && <p className="mt-2">{f.descripcion}</p>}
+      <ul className="mt-4 space-y-5">
+        {proximos.map((f) => (
+          <li key={f.id}>
+            <PosterFestival
+              festival={f}
+              titulo={
+                <h3 className="titular text-5xl sm:text-6xl">
+                  <Link to={`/festivales/${f.id}`} className="hover:underline">
+                    {f.nombre}
+                  </Link>
+                </h3>
+              }
+              accion={
+                usuario && (
+                  <BotonFavorito
+                    tipo="festival"
+                    id={f.id}
+                    nombre={f.nombre}
+                    favorito={f.favorito}
+                  />
+                )
+              }
+            >
+              {f.descripcion && <p className="mt-3 line-clamp-3">{f.descripcion}</p>}
+            </PosterFestival>
           </li>
         ))}
       </ul>
+
+      {celebrados.length > 0 && (
+        <section className="mt-12">
+          <h2 className="titular text-3xl">Ya celebrados</h2>
+          <ul className="mt-4 divide-y divide-slate-200 bg-white">
+            {celebrados.map((f) => (
+              <FilaFestival key={f.id} festival={f} haySesion={usuario !== null} />
+            ))}
+          </ul>
+        </section>
+      )}
     </>
   );
 }

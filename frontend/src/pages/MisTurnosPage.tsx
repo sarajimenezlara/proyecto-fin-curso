@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import Fecha from "../components/Fecha";
 import MensajeError from "../components/MensajeError";
 import { mensajeDeError } from "../services/api";
 import { getMisTurnos } from "../services/personalApi";
 import type { Turno } from "../types/Turno";
-import { formatearDiaLargo, formatearHoras } from "../utils/fechas";
+import { formatearHoras } from "../utils/fechas";
 
 // Cuándo y dónde trabaja quien ha iniciado sesión, en todos sus festivales
 function MisTurnosPage() {
@@ -26,19 +27,15 @@ function MisTurnosPage() {
 
   function pintarTurno(t: Turno) {
     return (
-      <li key={t.id} className="rounded-md border border-slate-200 bg-white p-4">
-        <p className="font-semibold">
-          {formatearDiaLargo(t.fecha)}, {formatearHoras(t.hora_inicio, t.hora_fin)}
-        </p>
-        <p>
-          {t.zona}, en{" "}
-          <Link
-            to={`/festivales/${t.festival_id}`}
-            className="text-orange-800 underline"
-          >
+      <li key={t.id} className="flex gap-4 bg-white p-4">
+        <Fecha dia={t.fecha} festivalId={t.festival_id} />
+        <div>
+          <p className="titular text-2xl">{t.zona}</p>
+          <p className="mt-1">{formatearHoras(t.hora_inicio, t.hora_fin)}</p>
+          <Link to={`/festivales/${t.festival_id}`} className="enlace">
             {t.festival}
           </Link>
-        </p>
+        </div>
       </li>
     );
   }
@@ -51,14 +48,14 @@ function MisTurnosPage() {
 
   return (
     <>
-      <h1 className="text-3xl font-bold">Mis turnos</h1>
+      <h1 className="titular text-5xl">Mis turnos</h1>
       {proximos.length === 0 && (
         <p className="mt-3 text-slate-700">No tienes ningún turno pendiente.</p>
       )}
       <ul className="mt-6 space-y-3">{proximos.map(pintarTurno)}</ul>
       {terminados.length > 0 && (
         <details className="mt-6">
-          <summary className="cursor-pointer text-orange-800 underline">
+          <summary className="cursor-pointer enlace">
             Ver los que ya han pasado ({terminados.length})
           </summary>
           <ul className="mt-3 space-y-3">{terminados.map(pintarTurno)}</ul>
