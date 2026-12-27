@@ -8,6 +8,9 @@ export type Actuacion = {
   hora_fin: string;
 };
 
+// favorita: si la ha guardado quien está mirando el horario
+export type ActuacionConFavorita = Actuacion & { favorita: boolean };
+
 export type Conflicto = {
   tipo: "escenario" | "artista" | "montaje" | "horario";
   dia: string;
@@ -16,7 +19,10 @@ export type Conflicto = {
 };
 
 // Los conflictos llegan vacíos si no organizas el festival
-export type Horario = { actuaciones: Actuacion[]; conflictos: Conflicto[] };
+export type Horario = {
+  actuaciones: ActuacionConFavorita[];
+  conflictos: Conflicto[];
+};
 
 // Como la ve el artista en «Mis actuaciones»
 export type MiActuacion = Actuacion & {
@@ -24,6 +30,12 @@ export type MiActuacion = Actuacion & {
   escenario: string;
   festival_id: number;
   festival: string;
+};
+
+// Como sale en «Mi ruta»
+export type ActuacionDeRuta = MiActuacion & {
+  terminada: boolean;
+  coincide_con: string[]; // las otras de la ruta que son a la misma hora
 };
 
 export type DatosActuacion = Omit<Actuacion, "id" | "artista">;

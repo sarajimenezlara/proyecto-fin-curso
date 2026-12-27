@@ -66,6 +66,17 @@ class ActuacionRepository {
         return array_map($this->mapRow(...), $stmt->get_result()->fetch_all(MYSQLI_ASSOC));
     }
 
+    /** La ruta de una persona, por orden de hora y solo de festivales publicados. @return Actuacion[] */
+    public function getFavoritas(int $usuarioId): array {
+        $stmt = $this->db->prepare(self::SELECT . "
+            JOIN favorito fa ON fa.actuacion_id = a.id
+            WHERE fa.usuario_id = ? AND f.estado = 'publicado'
+            ORDER BY a.inicio, a.fin");
+        $stmt->bind_param('i', $usuarioId);
+        $stmt->execute();
+        return array_map($this->mapRow(...), $stmt->get_result()->fetch_all(MYSQLI_ASSOC));
+    }
+
     public function getById(int $id): ?Actuacion {
         $stmt = $this->db->prepare(self::SELECT . ' WHERE a.id = ?');
         $stmt->bind_param('i', $id);

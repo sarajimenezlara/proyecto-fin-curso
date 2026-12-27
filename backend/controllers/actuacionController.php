@@ -35,13 +35,6 @@ class ActuacionController extends MainController {
     private function mias(): never {
         $this->exigirMetodo('GET');
         $actuaciones = (new ActuacionRepository())->getPublicadasByArtista($this->exigirArtista()->getId());
-        $this->json(['actuaciones' => array_map(fn(Actuacion $a) => [
-            ...$a->toArray(),
-            // El día real: a la 01:00 el artista tiene que saber que ya es el día siguiente
-            'fecha' => substr($a->getInicio(), 0, 10),
-            'escenario' => $a->getEscenario(),
-            'festival_id' => $a->getFestivalId(),
-            'festival' => $a->getFestival(),
-        ], $actuaciones)]);
+        $this->json(['actuaciones' => array_map(fn(Actuacion $a) => $a->toArrayConFestival(), $actuaciones)]);
     }
 }

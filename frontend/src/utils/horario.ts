@@ -24,12 +24,15 @@ export function aTramo(inicio: string, fin: string): Tramo {
   return { desde, hasta: hasta > desde ? hasta : hasta + DIA };
 }
 
-export type Bloque = Tramo & { actuacion: Actuacion; carril: number };
+// <A extends Actuacion> es un genérico: admite también actuaciones con más campos
+export type Bloque<A extends Actuacion> = Tramo & { actuacion: A; carril: number };
 
 // Si dos actuaciones de un escenario se solapan, van una al lado de la otra:
 // cada una ocupa el primer carril que haya quedado libre.
-export function repartirEnCarriles(actuaciones: Actuacion[]): {
-  bloques: Bloque[];
+export function repartirEnCarriles<A extends Actuacion>(
+  actuaciones: A[],
+): {
+  bloques: Bloque<A>[];
   carriles: number;
 } {
   const finales: number[] = []; // a qué hora queda libre cada carril

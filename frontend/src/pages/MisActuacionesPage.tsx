@@ -7,7 +7,7 @@ import { getMisActuaciones } from "../services/horarioApi";
 import { getMisSolicitudes, retirarSolicitud } from "../services/solicitudesApi";
 import type { MiActuacion } from "../types/Horario";
 import type { Solicitud } from "../types/Solicitud";
-import { formatearDiaLargo } from "../utils/fechas";
+import { formatearDiaLargo, formatearMomento } from "../utils/fechas";
 
 // Dónde y cuándo toca el artista, y en qué han quedado sus solicitudes
 function MisActuacionesPage() {
@@ -60,9 +60,7 @@ function MisActuacionesPage() {
         {actuaciones.map((a) => (
           <li key={a.id} className="rounded-md border border-slate-200 bg-white p-4">
             <p className="font-semibold">
-              {formatearDiaLargo(a.fecha)}
-              {a.fecha !== a.dia && ", de madrugada"}, de {a.hora_inicio} a{" "}
-              {a.hora_fin}
+              {formatearMomento(a)}
             </p>
             <p>
               {a.escenario}, en{" "}

@@ -153,7 +153,11 @@ function FestivalPage({ usuario, onCambio }: FestivalPageProps) {
       {esOrganizador && (
         <SeccionSolicitudes festivalId={festival.id} onCambio={onCambio} />
       )}
-      <SeccionHorario festival={festival} puedeEditar={esOrganizador} />
+      <SeccionHorario
+        festival={festival}
+        puedeEditar={esOrganizador}
+        haySesion={usuario !== null}
+      />
 
       <SeccionEscenarios
         festivalId={festival.id}

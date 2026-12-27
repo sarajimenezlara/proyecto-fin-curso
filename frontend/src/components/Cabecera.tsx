@@ -12,6 +12,7 @@ function Cabecera({ usuario, onSalir }: CabeceraProps) {
   // Cada persona ve solo los enlaces que le sirven
   const enlaces = [
     { ruta: "/", texto: "Festivales", visible: true },
+    { ruta: "/mi-ruta", texto: "Mi ruta", visible: usuario !== null },
     { ruta: "/artistas", texto: "Artistas", visible: esAdmin || organiza },
     { ruta: "/mis-actuaciones", texto: "Mis actuaciones", visible: esArtista },
     { ruta: "/mi-ficha", texto: "Mi ficha", visible: esArtista },

@@ -96,8 +96,12 @@ class FestivalController extends MainController {
                 $repo->getDeSusArtistasEnOtrosFestivales($festival->getId())
             );
         }
+        $favoritas = $usuario ? (new FavoritoRepository())->getIds($usuario->getId()) : [];
         $this->json([
-            'actuaciones' => array_map(fn(Actuacion $a) => $a->toArray(), $actuaciones),
+            'actuaciones' => array_map(fn(Actuacion $a) => [
+                ...$a->toArray(),
+                'favorita' => in_array($a->getId(), $favoritas, true),
+            ], $actuaciones),
             'conflictos' => $conflictos,
         ]);
     }

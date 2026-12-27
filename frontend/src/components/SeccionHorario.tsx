@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { mensajeDeError } from "../services/api";
 import { getArtistas } from "../services/artistasApi";
+import { guardarFavorita, quitarFavorita } from "../services/favoritosApi";
 import {
   borrarActuacion,
   getHorario,
@@ -9,7 +10,12 @@ import {
 } from "../services/horarioApi";
 import type { Artista } from "../types/Artista";
 import type { FestivalCompleto } from "../types/Festival";
-import type { Actuacion, DatosActuacion, Horario } from "../types/Horario";
+import type {
+  Actuacion,
+  ActuacionConFavorita,
+  DatosActuacion,
+  Horario,
+} from "../types/Horario";
 import { listarDias } from "../utils/fechas";
 import ActuacionForm from "./ActuacionForm";
 import AvisosHorario from "./AvisosHorario";
@@ -19,9 +25,17 @@ import MensajeError from "./MensajeError";
 import Parrilla from "./Parrilla";
 import SelectorDia from "./SelectorDia";
 
-type SeccionHorarioProps = { festival: FestivalCompleto; puedeEditar: boolean };
+type SeccionHorarioProps = {
+  festival: FestivalCompleto;
+  puedeEditar: boolean;
+  haySesion: boolean; // hace falta para guardar favoritas
+};
 
-function SeccionHorario({ festival, puedeEditar }: SeccionHorarioProps) {
+function SeccionHorario({
+  festival,
+  puedeEditar,
+  haySesion,
+}: SeccionHorarioProps) {
   const [horario, setHorario] = useState<Horario | null>(null);
   const [artistas, setArtistas] = useState<Artista[]>([]);
   const [diaElegido, setDiaElegido] = useState<string | null>(null);
@@ -29,6 +43,7 @@ function SeccionHorario({ festival, puedeEditar }: SeccionHorarioProps) {
   const [editando, setEditando] = useState<Actuacion | "nueva" | null>(null);
   const [error, setError] = useState("");
   const [errorBorrar, setErrorBorrar] = useState("");
+  const [avisoRuta, setAvisoRuta] = useState("");
 
   // Depende de todo el festival: si cambia la hora de un escenario,
   // los conflictos pueden ser otros y hay que volver a pedirlos
@@ -73,11 +88,42 @@ function SeccionHorario({ festival, puedeEditar }: SeccionHorarioProps) {
     }
   }
 
+  async function cambiarFavorita(actuacion: ActuacionConFavorita): Promise<void> {
+    setError("");
+    setAvisoRuta("");
+    try {
+      if (actuacion.favorita) {
+        await quitarFavorita(actuacion.id);
+        setAvisoRuta(`${actuacion.artista} ya no está en tu ruta.`);
+      } else {
+        const coincide = await guardarFavorita(actuacion.id);
+        setAvisoRuta(
+          coincide.length > 0
+            ? `${actuacion.artista} está en tu ruta, pero coincide con ${coincide.join(" y con ")}.`
+            : `${actuacion.artista} está en tu ruta.`,
+        );
+      }
+      // Solo cambia la estrella de esta: no hace falta volver a pedir el horario
+      setHorario(
+        (anterior) =>
+          anterior && {
+            ...anterior,
+            actuaciones: anterior.actuaciones.map((a) =>
+              a.id === actuacion.id ? { ...a, favorita: !actuacion.favorita } : a,
+            ),
+          },
+      );
+    } catch (e) {
+      setError(mensajeDeError(e));
+    }
+  }
+
   function abrir(actuacion: Actuacion | "nueva"): void {
     setErrorBorrar("");
     setEditando(actuacion);
   }
 
+  const publicado = festival.estado === "publicado";
   const hayEscenarios = festival.escenarios.length > 0;
   const hayActuaciones = (horario?.actuaciones.length ?? 0) > 0;
   const actual = editando === "nueva" ? undefined : (editando ?? undefined);
@@ -108,6 +154,22 @@ function SeccionHorario({ festival, puedeEditar }: SeccionHorarioProps) {
       {horario && hayEscenarios && (hayActuaciones || puedeEditar) && (
         <div className="mt-4 space-y-4">
           <SelectorDia dias={dias} dia={dia} onCambiar={setDiaElegido} />
+          {publicado && hayActuaciones && !haySesion && (
+            <p className="text-slate-700">
+              <Link to="/entrar" className="text-orange-800 underline">
+                Entra en tu cuenta
+              </Link>{" "}
+              para guardar las que quieras ver.
+            </p>
+          )}
+          {publicado && hayActuaciones && haySesion && (
+            <p role="status" className="text-slate-700">
+              {avisoRuta || "Pulsa la estrella de las que quieras ver."}{" "}
+              <Link to="/mi-ruta" className="text-orange-800 underline">
+                Ver mi ruta
+              </Link>
+            </p>
+          )}
           <Parrilla
             escenarios={festival.escenarios}
             actuaciones={horario.actuaciones.filter((a) => a.dia === dia)}
@@ -115,6 +177,7 @@ function SeccionHorario({ festival, puedeEditar }: SeccionHorarioProps) {
               new Set(horario.conflictos.flatMap((c) => c.actuaciones))
             }
             onElegir={puedeEditar ? abrir : undefined}
+            onFavorita={publicado && haySesion ? cambiarFavorita : undefined}
           />
         </div>
       )}

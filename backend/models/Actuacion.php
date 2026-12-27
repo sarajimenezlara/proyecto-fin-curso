@@ -67,4 +67,16 @@ class Actuacion {
             'hora_fin' => substr($this->fin, 11),
         ];
     }
+
+    /** Para las listas que mezclan festivales: «Mis actuaciones» y «Mi ruta». */
+    public function toArrayConFestival(): array {
+        return [
+            ...$this->toArray(),
+            // El día real: a la 01:00 hay que saber que ya es el día siguiente
+            'fecha' => substr($this->inicio, 0, 10),
+            'escenario' => $this->escenario,
+            'festival_id' => $this->festivalId,
+            'festival' => $this->festival,
+        ];
+    }
 }

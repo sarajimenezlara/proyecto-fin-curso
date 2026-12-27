@@ -7,6 +7,7 @@ require_once __DIR__ . '/../models/repositories/ArtistaRepository.php';
 require_once __DIR__ . '/../models/repositories/ActuacionRepository.php';
 require_once __DIR__ . '/../models/repositories/SolicitudRepository.php';
 require_once __DIR__ . '/../models/repositories/TurnoRepository.php';
+require_once __DIR__ . '/../models/repositories/FavoritoRepository.php';
 
 /**
  * Controlador base. Los demás heredan de él para responder siempre igual

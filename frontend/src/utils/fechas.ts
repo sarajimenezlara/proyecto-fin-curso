@@ -50,3 +50,12 @@ export function sumarDias(dia: string, dias: number): string {
 export function formatearHoras(inicio: string, fin: string): string {
   return `de ${inicio} a ${fin}${fin <= inicio ? " del día siguiente" : ""}`;
 }
+
+type Momento = { dia: string; fecha: string; hora_inicio: string; hora_fin: string };
+
+// Cuándo es una actuación, con el día real aunque cuente como la noche anterior:
+// "11 de julio de 2026, de madrugada, de 00:00 a 01:45"
+export function formatearMomento(a: Momento): string {
+  const madrugada = a.fecha === a.dia ? "" : ", de madrugada";
+  return `${formatearDiaLargo(a.fecha)}${madrugada}, de ${a.hora_inicio} a ${a.hora_fin}`;
+}
