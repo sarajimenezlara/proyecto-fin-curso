@@ -11,3 +11,20 @@ export async function pedir<T>(
   }
   return datos as T;
 }
+
+// Igual que pedir, pero enviando datos en JSON
+export function enviar<T>(
+  metodo: "POST" | "PUT",
+  ruta: string,
+  cuerpo: object = {},
+): Promise<T> {
+  return pedir<T>(ruta, {
+    method: metodo,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(cuerpo),
+  });
+}
+
+export function mensajeDeError(error: unknown): string {
+  return error instanceof Error ? error.message : "Ha ocurrido un error.";
+}
