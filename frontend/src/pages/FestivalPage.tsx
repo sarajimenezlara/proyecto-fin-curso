@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import Boton from "../components/Boton";
 import BotonFavorito from "../components/BotonFavorito";
@@ -21,7 +21,7 @@ import {
 } from "../services/festivalesApi";
 import type { DatosFestival, FestivalCompleto } from "../types/Festival";
 import type { Usuario } from "../types/Usuario";
-import { coloresDeFestival } from "../utils/colores";
+import { acentoDeFestival } from "../utils/colores";
 
 type FestivalPageProps = {
   usuario: Usuario | null;
@@ -111,13 +111,9 @@ function FestivalPage({ usuario, onCambio }: FestivalPageProps) {
     );
   }
 
-  // Los botones y los enlaces de la página usan el color del festival
-  const acento = {
-    "--acento": coloresDeFestival(festival.id).fondo,
-  } as CSSProperties;
-
   return (
-    <div style={acento}>
+    // Los botones y los enlaces de la página usan el color del festival
+    <div style={acentoDeFestival(festival.id)}>
       {!publicado && (
         <p className="mb-4 bg-amber-200 px-4 py-2 font-medium text-tinta">
           Borrador: solo lo ve el equipo del festival.

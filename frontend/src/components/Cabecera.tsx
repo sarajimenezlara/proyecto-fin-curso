@@ -22,7 +22,7 @@ function Cabecera({ usuario, onSalir }: CabeceraProps) {
   ].filter((e) => e.visible);
 
   return (
-    <header className="bg-tinta text-white [&_:focus-visible]:outline-white">
+    <header className="bg-pastel">
       {/* En el móvil, los enlaces van debajo del nombre para que quepan */}
       <div
         className={`mx-auto flex max-w-5xl justify-between gap-x-6 gap-y-3 px-4 py-4 sm:flex-row sm:items-center ${usuario ? "flex-col-reverse" : "items-center"}`}
@@ -46,7 +46,7 @@ function Cabecera({ usuario, onSalir }: CabeceraProps) {
             <button
               type="button"
               onClick={onSalir}
-              className="rounded-sm border border-slate-500 px-3 py-1 hover:bg-slate-800"
+              className="rounded-sm border border-tinta px-3 py-1 font-medium hover:bg-white/60"
             >
               Salir
             </button>
@@ -54,7 +54,7 @@ function Cabecera({ usuario, onSalir }: CabeceraProps) {
         ) : (
           <Link
             to="/entrar"
-            className="rounded-sm border border-slate-500 px-3 py-1 hover:bg-slate-800"
+            className="rounded-sm border border-tinta px-3 py-1 font-medium hover:bg-white/60"
           >
             Entrar
           </Link>

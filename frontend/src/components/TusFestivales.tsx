@@ -10,12 +10,12 @@ function TusFestivales({ participaciones }: { participaciones: Participacion[] }
       <h2 className="titular text-3xl">Tus festivales</h2>
       <ul className="mt-4 divide-y divide-slate-200 bg-white">
         {participaciones.map((p) => (
-          <li key={p.festival_id} className="flex items-center gap-4 p-4">
+          <li key={p.festival_id} className="group relative flex items-center gap-4 p-4 hover:bg-pastel/25">
             <SelloFestival id={p.festival_id} />
             <div>
               <Link
                 to={`/festivales/${p.festival_id}`}
-                className="titular text-2xl hover:underline"
+                className="titular enlace-tarjeta text-2xl group-hover:underline"
               >
                 {p.festival}
               </Link>

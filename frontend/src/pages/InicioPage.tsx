@@ -57,12 +57,15 @@ function InicioPage({ usuario }: { usuario: Usuario | null }) {
       )}
       <ul className="mt-4 space-y-5">
         {proximos.map((f) => (
-          <li key={f.id}>
+          <li key={f.id} className="group">
             <PosterFestival
               festival={f}
               titulo={
                 <h3 className="titular text-5xl sm:text-6xl">
-                  <Link to={`/festivales/${f.id}`} className="hover:underline">
+                  <Link
+                    to={`/festivales/${f.id}`}
+                    className="enlace-tarjeta group-hover:underline"
+                  >
                     {f.nombre}
                   </Link>
                 </h3>

@@ -6,14 +6,20 @@
   --color-tinta: #0f1424;
 }
 
-/* El acento es el color de los botones y los enlaces. En la página de un
-   festival es el color de ese festival, y en el resto, la tinta. */
+/* Colores que cambian según dónde se esté:
+   - pastel: el del apartado de la web
+   - acento: el de los botones y los enlaces; en un festival es el suyo
+   - sobre-acento: el de lo que se escribe encima del acento */
 @theme inline {
+  --color-pastel: var(--pastel);
   --color-acento: var(--acento);
+  --color-sobre-acento: var(--sobre-acento);
 }
 
 :root {
+  --pastel: #ffe68f;
   --acento: var(--color-tinta);
+  --sobre-acento: #fff;
 }
 
 /* Letra estrecha y gruesa, como la de los carteles */
@@ -31,6 +37,24 @@
   text-underline-offset: 3px;
   &:hover {
     text-decoration-thickness: 2px;
+  }
+}
+
+/* Un enlace que ocupa toda su tarjeta: se puede pulsar en cualquier parte.
+   La tarjeta tiene que ser «relative», y lo que se pulse aparte, «z-10». */
+@utility enlace-tarjeta {
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1; /* por encima del dibujo del cartel */
+  }
+  &:focus-visible {
+    outline: none;
+  }
+  &:focus-visible::after {
+    outline: 3px solid var(--acento);
+    outline-offset: -3px;
   }
 }
 

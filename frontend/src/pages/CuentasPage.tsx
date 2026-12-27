@@ -46,7 +46,7 @@ function CuentasPage({ adminId }: { adminId: number }) {
       ) : (
         <div className="overflow-x-auto bg-white">
           <table className="w-full text-left">
-            <thead className="bg-slate-100">
+            <thead className="bg-pastel">
               <tr>
                 <th className="px-4 py-2">Nombre</th>
                 <th className="px-4 py-2">Correo</th>

@@ -37,7 +37,7 @@ function BotonRuta({ actuacion, onRuta, onAviso }: BotonRutaProps) {
   const texto = actuacion.en_ruta ? "Quitar de mi ruta" : "Añadir a mi ruta";
   return (
     <Boton
-      estilo={actuacion.en_ruta ? "marcado" : "secundario"}
+      estilo={actuacion.en_ruta ? "guardado" : "guardar"}
       pequeno
       onClick={cambiar}
       disabled={guardando}

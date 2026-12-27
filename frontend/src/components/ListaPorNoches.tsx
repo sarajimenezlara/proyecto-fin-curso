@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import type { MiActuacion } from "../types/Horario";
+import { acentoDeFestival } from "../utils/colores";
 import Fecha from "./Fecha";
 
 type ListaPorNochesProps<A extends MiActuacion> = {
@@ -21,7 +22,11 @@ function ListaPorNoches<A extends MiActuacion>({
   return (
     <ul className="space-y-6">
       {[...noches].map(([clave, suyas]) => (
-        <li key={clave} className="flex gap-4">
+        <li
+          key={clave}
+          className="flex gap-4"
+          style={acentoDeFestival(suyas[0].festival_id)}
+        >
           <Fecha dia={suyas[0].dia} festivalId={suyas[0].festival_id} />
           <div className="min-w-0 flex-1">
             <Link to={`/festivales/${suyas[0].festival_id}`} className="enlace">

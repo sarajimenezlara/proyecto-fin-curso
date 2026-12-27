@@ -37,7 +37,7 @@ function BotonFavorito({ tipo, id, nombre, favorito, onCambio }: BotonFavoritoPr
   return (
     <div className="max-w-48 shrink-0 text-right">
       <Boton
-        estilo={marcado ? "marcado" : "secundario"}
+        estilo={marcado ? "guardado" : "guardar"}
         pequeno
         onClick={cambiar}
         disabled={guardando}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Navigate, Route, Routes, useNavigate } from "react-router";
+import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router";
 import AccesoForm from "./components/AccesoForm";
 import Cabecera from "./components/Cabecera";
 import MensajeError from "./components/MensajeError";
@@ -16,9 +16,11 @@ import MisTurnosPage from "./pages/MisTurnosPage";
 import { mensajeDeError } from "./services/api";
 import { getYo, logout } from "./services/authApi";
 import type { Usuario } from "./types/Usuario";
+import { coloresDeApartado } from "./utils/colores";
 
 function App() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
@@ -58,7 +60,10 @@ function App() {
   const entrar = <Navigate to="/entrar" replace />;
 
   return (
-    <div className="min-h-screen bg-slate-100 text-tinta">
+    <div
+      className="min-h-screen bg-[color-mix(in_srgb,var(--pastel)_40%,white)] text-tinta"
+      style={coloresDeApartado(pathname)}
+    >
       <Cabecera usuario={usuario} onSalir={handleSalir} />
       <main className="mx-auto max-w-5xl px-4 py-8 sm:py-10">
         <MensajeError texto={error} />

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { Escenario } from "../types/Festival";
 
 // Cada festival tiene siempre los mismos colores y el mismo dibujo, según su id.
@@ -13,6 +14,29 @@ const COLORES = [
 
 export function coloresDeFestival(id: number): { fondo: string; claro: string } {
   return COLORES[id % COLORES.length];
+}
+
+// Para que los botones y los enlaces de dentro usen el color del festival
+export function acentoDeFestival(id: number): CSSProperties {
+  return { "--acento": coloresDeFestival(id).fondo } as CSSProperties;
+}
+
+// Cada apartado de la web tiene un color pastel y otro fuerte de la misma familia
+const APARTADOS: Record<string, { pastel: string; acento: string }> = {
+  favoritos: { pastel: "#ffd0e0", acento: "#bc1464" }, // rosa
+  "mi-ruta": { pastel: "#c9e0ff", acento: "#2443d6" }, // celeste
+  artistas: { pastel: "#dfd3ff", acento: "#5e2ab0" }, // lila
+  "mi-ficha": { pastel: "#dfd3ff", acento: "#5e2ab0" },
+  "mis-actuaciones": { pastel: "#ffd9bd", acento: "#b04008" }, // melocotón
+  "mis-turnos": { pastel: "#c6efd0", acento: "#0a6b45" }, // menta
+  cuentas: { pastel: "#bdebe6", acento: "#0a6079" }, // turquesa
+};
+const FESTIVALES = { pastel: "#ffe68f", acento: "#0f1424" }; // amarillo y tinta
+
+// ruta: la dirección de la página, por ejemplo "/mi-ruta"
+export function coloresDeApartado(ruta: string): CSSProperties {
+  const { pastel, acento } = APARTADOS[ruta.split("/")[1]] ?? FESTIVALES;
+  return { "--pastel": pastel, "--acento": acento } as CSSProperties;
 }
 
 // Tonos claros para distinguir los escenarios de un festival

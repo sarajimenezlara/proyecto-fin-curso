@@ -206,17 +206,19 @@ React Router enseña una página u otra según la dirección, sin recargar la we
 
 ## Diseño
 
-**La web es neutra y el color lo pone cada festival**, como en los carteles de verdad.
+**Cada apartado de la web tiene su color pastel, y cada festival, el suyo**, como en los carteles de verdad.
 
 - **Carteles.** `PosterFestival.tsx` enseña las fechas y el nombre con el color y el dibujo del festival. Salen de su id (`utils/colores.ts` y `Motivo.tsx`), así que cada festival tiene siempre los mismos y no hay que guardarlos en la base de datos.
-- **Color de acento.** Los botones y los enlaces usan la variable de CSS `--acento`. `FestivalPage` le da el color del festival y todo lo de dentro cambia solo.
+- **Apartados.** Festivales va en amarillo, Favoritos en rosa, Mi ruta en celeste, Artistas en lila, etc. `App.tsx` mira en qué dirección está y pone los colores con `coloresDeApartado()`.
+- **Color de acento.** Los botones y los enlaces usan la variable de CSS `--acento`. Dentro de un cartel, de una fila o de la página de un festival vale el color de ese festival, así que el botón de favorito cambia solo.
+- **Tarjetas.** Se puede pulsar en cualquier parte para entrar al festival. En realidad solo hay un enlace, el del nombre, que se estira por toda la tarjeta con `enlace-tarjeta`. Así el teclado y los lectores de pantalla encuentran un enlace normal, y el botón de favorito funciona aparte.
 - **Escenarios.** Cada uno tiene un tono claro, el mismo en el horario, en la lista de artistas y en la de escenarios.
 - **Avisos.** En el horario, el rojo es solo para lo que hay que revisar, y el verde azulado, para lo propuesto sin guardar. Además se dice siempre con texto, para quien no distinga los colores.
 - **Fechas.** En «Mi ruta», «Mis actuaciones» y «Mis turnos», `Fecha.tsx` pone el día en grande.
 - **Letra.** Archivo, que tiene versión estrecha para los títulos y normal para el texto. Va dentro del proyecto (`@fontsource-variable/archivo`) y no se pide a Google.
 - **Accesibilidad.** Los textos sobre color tienen un contraste mayor de 4,5, que es lo que pide la norma WCAG AA. Los dibujos son de adorno y los lectores de pantalla no los leen.
 
-Los estilos propios están en `index.css` (`titular`, `enlace` y `rayado`). El resto son clases de Tailwind.
+Los estilos propios están en `index.css` (`titular`, `enlace`, `enlace-tarjeta` y `rayado`). El resto son clases de Tailwind.
 
 ## Rutas de la API
 
