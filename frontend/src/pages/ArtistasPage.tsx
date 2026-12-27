@@ -119,7 +119,11 @@ function ArtistasPage() {
                     Cambiar
                   </Boton>
                 ) : (
-                  <p className="text-sm text-slate-600">Gestiona su propia ficha</p>
+                  <p className="text-sm text-slate-600">
+                    {a.tiene_cuenta
+                      ? "Gestiona su propia ficha"
+                      : "Ficha de otro organizador"}
+                  </p>
                 )}
               </div>
             )}

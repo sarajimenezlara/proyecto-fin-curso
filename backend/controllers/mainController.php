@@ -1,6 +1,10 @@
 <?php
 require_once __DIR__ . '/../models/repositories/UsuarioRepository.php';
 require_once __DIR__ . '/../models/repositories/MiembroRepository.php';
+require_once __DIR__ . '/../models/repositories/FestivalRepository.php';
+require_once __DIR__ . '/../models/repositories/EscenarioRepository.php';
+require_once __DIR__ . '/../models/repositories/ArtistaRepository.php';
+require_once __DIR__ . '/../models/repositories/ActuacionRepository.php';
 
 /**
  * Controlador base. Los demás heredan de él para responder siempre igual
@@ -135,7 +139,7 @@ class MainController {
             'hora_cierre' => $this->texto($datos, 'hora_cierre'),
         ];
         foreach (['hora_apertura', 'hora_cierre'] as $campo) {
-            if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $escenario[$campo])) {
+            if (!$this->esHora($escenario[$campo])) {
                 $this->error('Las horas no son válidas.', 422);
             }
         }
@@ -144,5 +148,46 @@ class MainController {
             $this->error('La hora de apertura y la de cierre no pueden ser iguales.', 422);
         }
         return $escenario;
+    }
+
+    /** Datos de una actuación ya comprobados. Los usan dos controladores. */
+    protected function datosActuacion(Festival $festival): array {
+        $datos = $this->cuerpo();
+        $artistaId = $datos['artista_id'] ?? null;
+        if (!is_int($artistaId) || !(new ArtistaRepository())->getById($artistaId)) {
+            $this->error('Elige un artista de la lista.', 422);
+        }
+        $escenarioId = $datos['escenario_id'] ?? null;
+        $escenario = is_int($escenarioId) ? (new EscenarioRepository())->getById($escenarioId) : null;
+        // Sin esto se podría colocar una actuación en el escenario de otro festival
+        if ($escenario?->getFestivalId() !== $festival->getId()) {
+            $this->error('Elige un escenario de este festival.', 422);
+        }
+        $dia = $this->texto($datos, 'dia');
+        if (!$this->esFecha($dia) || $dia < $festival->getFechaInicio() || $dia > $festival->getFechaFin()) {
+            $this->error('Elige uno de los días del festival.', 422);
+        }
+        $horaInicio = $this->texto($datos, 'hora_inicio');
+        $horaFin = $this->texto($datos, 'hora_fin');
+        if (!$this->esHora($horaInicio) || !$this->esHora($horaFin)) {
+            $this->error('Las horas no son válidas.', 422);
+        }
+        [$inicio, $fin] = Actuacion::calcularFechas($dia, $horaInicio, $horaFin);
+        // Si la hora de fin es anterior a la de inicio, se entiende que acaba al día siguiente.
+        // El máximo sirve para descubrir las que en realidad están puestas al revés.
+        if (Actuacion::minutosEntre($inicio, $fin) > 12 * 60) {
+            $this->error('Revisa las horas: una actuación no puede durar más de 12 horas.', 422);
+        }
+        return ['artista_id' => $artistaId, 'escenario_id' => $escenarioId, 'inicio' => $inicio, 'fin' => $fin];
+    }
+
+    protected function esFecha(string $texto): bool {
+        $fecha = DateTime::createFromFormat('Y-m-d', $texto);
+        // Comparar evita aceptar fechas como 2027-02-31
+        return $fecha !== false && $fecha->format('Y-m-d') === $texto;
+    }
+
+    protected function esHora(string $texto): bool {
+        return preg_match('/^([01]\d|2[0-3]):[0-5]\d$/D', $texto) === 1;
     }
 }

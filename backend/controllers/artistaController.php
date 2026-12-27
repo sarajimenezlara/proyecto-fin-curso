@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/mainController.php';
-require_once __DIR__ . '/../models/repositories/ArtistaRepository.php';
 
 /**
  * Fichas de artistas. Las ven los organizadores y el administrador;
@@ -51,7 +50,7 @@ class ArtistaController extends MainController {
     private function crear(Usuario $usuario): never {
         $this->exigirOrganizador($usuario);
         $repo = new ArtistaRepository();
-        $id = $repo->guardar(null, $this->datosArtista());
+        $id = $repo->guardar(null, $this->datosArtista(), $usuario->getId());
         $this->json(['artista' => $this->conPermiso($repo->getById($id), $usuario)], 201);
     }
 
@@ -75,14 +74,12 @@ class ArtistaController extends MainController {
         }
     }
 
-    /** Si el artista tiene cuenta, la ficha es suya. Si no, la llevan los organizadores. */
+    /** Si el artista tiene cuenta, la ficha es suya. Si no, es de quien la añadió. */
     private function puedeEditar(Artista $artista, Usuario $usuario): bool {
         if ($usuario->getRol() === 'admin') {
             return true;
         }
-        return $artista->getUsuarioId() !== null
-            ? $artista->getUsuarioId() === $usuario->getId()
-            : $this->esOrganizador($usuario);
+        return ($artista->getUsuarioId() ?? $artista->getCreadoPor()) === $usuario->getId();
     }
 
     private function conPermiso(Artista $artista, Usuario $usuario): array {

@@ -4,7 +4,7 @@ Proyecto de fin de curso de 2º de Desarrollo de Aplicaciones Web (DAW).
 
 Aplicación web para organizar festivales y conciertos. No vende entradas: ayuda a los organizadores a preparar el evento, reuniendo en un mismo sitio los artistas, los escenarios, los horarios y el personal.
 
-> **Estado:** en desarrollo. De momento hay cuentas con distintos roles, festivales con sus escenarios y fichas de artistas. Falta el horario.
+> **Estado:** en desarrollo. De momento hay cuentas con distintos roles, festivales con sus escenarios, fichas de artistas y el horario con avisos de conflictos. Faltan las solicitudes, los turnos, los favoritos, el aforo y la IA.
 
 ## Qué va a tener
 
@@ -69,7 +69,8 @@ Las cuentas de prueba son inventadas y usan la contraseña `prueba1234`. Son sol
 | Rol | Correo |
 |---|---|
 | Administrador | `admin@example.com` |
-| Organizadora | `organizadora@example.com` |
+| Organizadora de «Marea Alta» | `organizadora@example.com` |
+| Organizadora de «Noches de Otoño», que tiene conflictos a propósito | `nadia@example.com` |
 | Trabajador | `trabajador@example.com` |
 | Artista | `artista@example.com` |
 | Usuario | `usuario@example.com` |

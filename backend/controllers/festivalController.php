@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/mainController.php';
-require_once __DIR__ . '/../models/repositories/FestivalRepository.php';
-require_once __DIR__ . '/../models/repositories/EscenarioRepository.php';
+require_once __DIR__ . '/../models/DetectorConflictos.php';
 
 /** Festivales: verlos, crearlos, cambiarlos y publicarlos. */
 class FestivalController extends MainController {
@@ -10,6 +9,8 @@ class FestivalController extends MainController {
      * /api/festivales/3                 GET ver, PUT cambiar, DELETE borrar
      * /api/festivales/3/estado          PUT publicar o pasar a borrador
      * /api/festivales/3/escenarios      POST añadir un escenario
+     * /api/festivales/3/horario         GET actuaciones y conflictos
+     * /api/festivales/3/actuaciones     POST añadir una actuación
      */
     public function run(string $action, string $extra = ''): void {
         $metodo = $_SERVER['REQUEST_METHOD'];
@@ -37,6 +38,12 @@ class FestivalController extends MainController {
             case 'escenarios':
                 $this->crearEscenario($festival);
                 break;
+            case 'horario':
+                $this->horario($festival);
+                break;
+            case 'actuaciones':
+                $this->crearActuacion($festival);
+                break;
             default:
                 $this->noEncontrado();
         }
@@ -51,12 +58,47 @@ class FestivalController extends MainController {
     private function ver(Festival $festival): never {
         $this->exigirMetodo('GET');
         $usuario = $this->usuarioActual();
+        $this->responder($festival->getId(), $this->rolSiPuedeVerlo($festival, $usuario));
+    }
+
+    /** Rol de quien lo pide. Un borrador solo lo ven su equipo y el administrador: para los demás no existe. */
+    private function rolSiPuedeVerlo(Festival $festival, ?Usuario $usuario): ?string {
         $miRol = $usuario ? $this->rolEnFestival($usuario, $festival->getId()) : null;
-        // Un borrador solo lo ven su equipo y el administrador. Para los demás no existe.
         if (!$festival->isPublicado() && $miRol === null && $usuario?->getRol() !== 'admin') {
             $this->error('Ese festival no existe.', 404);
         }
-        $this->responder($festival->getId(), $miRol);
+        return $miRol;
+    }
+
+    /** El horario lo ve quien puede ver el festival. Los conflictos, solo quien lo organiza y el administrador. */
+    private function horario(Festival $festival): never {
+        $this->exigirMetodo('GET');
+        $usuario = $this->usuarioActual();
+        $miRol = $this->rolSiPuedeVerlo($festival, $usuario);
+        $repo = new ActuacionRepository();
+        $actuaciones = $repo->getByFestival($festival->getId());
+
+        $conflictos = [];
+        if ($miRol === 'organizador' || $usuario?->getRol() === 'admin') {
+            $conflictos = (new DetectorConflictos())->detectar(
+                $actuaciones,
+                (new EscenarioRepository())->getByFestival($festival->getId()),
+                $repo->getDeSusArtistasEnOtrosFestivales($festival->getId())
+            );
+        }
+        $this->json([
+            'actuaciones' => array_map(fn(Actuacion $a) => $a->toArray(), $actuaciones),
+            'conflictos' => $conflictos,
+        ]);
+    }
+
+    /** Se guarda aunque tenga conflictos: el organizador los ve en rojo y decide. */
+    private function crearActuacion(Festival $festival): never {
+        $this->exigirMetodo('POST');
+        $this->exigirRolEnFestival('organizador', $festival->getId());
+        $repo = new ActuacionRepository();
+        $id = $repo->crear($this->datosActuacion($festival));
+        $this->json(['actuacion' => $repo->getById($id)->toArray()], 201);
     }
 
     private function crear(): never {
@@ -67,7 +109,11 @@ class FestivalController extends MainController {
 
     private function actualizar(Festival $festival): never {
         $this->exigirRolEnFestival('organizador', $festival->getId());
-        (new FestivalRepository())->actualizar($festival->getId(), $this->datosFestival());
+        $datos = $this->datosFestival();
+        if ((new ActuacionRepository())->hayFueraDeFechas($festival->getId(), $datos['fecha_inicio'], $datos['fecha_fin'])) {
+            $this->error('Hay actuaciones en días que quedarían fuera. Muévelas o bórralas antes de cambiar las fechas.', 409);
+        }
+        (new FestivalRepository())->actualizar($festival->getId(), $datos);
         $this->responder($festival->getId(), 'organizador');
     }
 
@@ -135,11 +181,5 @@ class FestivalController extends MainController {
             $this->error('El festival no puede terminar antes de empezar.', 422);
         }
         return $festival;
-    }
-
-    private function esFecha(string $texto): bool {
-        $fecha = DateTime::createFromFormat('Y-m-d', $texto);
-        // Comparar evita aceptar fechas como 2027-02-31
-        return $fecha !== false && $fecha->format('Y-m-d') === $texto;
     }
 }

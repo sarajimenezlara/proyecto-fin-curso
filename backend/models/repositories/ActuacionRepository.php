@@ -1,0 +1,97 @@
+<?php
+require_once __DIR__ . '/../../db.php';
+require_once __DIR__ . '/../Actuacion.php';
+
+class ActuacionRepository {
+    // Todas las consultas necesitan los mismos datos de las tablas relacionadas
+    private const SELECT = 'SELECT a.*, ar.nombre AS artista, ar.minutos_montaje,
+            e.nombre AS escenario, e.festival_id, f.nombre AS festival
+        FROM actuacion a
+        JOIN artista ar ON ar.id = a.artista_id
+        JOIN escenario e ON e.id = a.escenario_id
+        JOIN festival f ON f.id = e.festival_id';
+
+    private mysqli $db;
+
+    public function __construct() {
+        $this->db = (new db())->connect();
+    }
+
+    private function mapRow(array $row): Actuacion {
+        return new Actuacion(
+            (int)$row['id'],
+            (int)$row['artista_id'],
+            $row['artista'],
+            (int)$row['minutos_montaje'],
+            (int)$row['escenario_id'],
+            $row['escenario'],
+            (int)$row['festival_id'],
+            $row['festival'],
+            // Sin los segundos: 2027-10-15 22:30
+            substr($row['inicio'], 0, 16),
+            substr($row['fin'], 0, 16)
+        );
+    }
+
+    /** @return Actuacion[] */
+    public function getByFestival(int $festivalId): array {
+        $stmt = $this->db->prepare(self::SELECT . ' WHERE e.festival_id = ? ORDER BY a.inicio, a.id');
+        $stmt->bind_param('i', $festivalId);
+        $stmt->execute();
+        return array_map($this->mapRow(...), $stmt->get_result()->fetch_all(MYSQLI_ASSOC));
+    }
+
+    /**
+     * Dónde más actúan los artistas de este festival. Solo cuenta los festivales
+     * publicados, para no contarle a nadie lo que otro tiene en borrador.
+     * @return Actuacion[]
+     */
+    public function getDeSusArtistasEnOtrosFestivales(int $festivalId): array {
+        $stmt = $this->db->prepare(self::SELECT . "
+            WHERE f.estado = 'publicado' AND f.id <> ? AND a.artista_id IN (
+                SELECT a2.artista_id FROM actuacion a2
+                JOIN escenario e2 ON e2.id = a2.escenario_id
+                WHERE e2.festival_id = ?
+            )");
+        $stmt->bind_param('ii', $festivalId, $festivalId);
+        $stmt->execute();
+        return array_map($this->mapRow(...), $stmt->get_result()->fetch_all(MYSQLI_ASSOC));
+    }
+
+    public function getById(int $id): ?Actuacion {
+        $stmt = $this->db->prepare(self::SELECT . ' WHERE a.id = ?');
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        return $row ? $this->mapRow($row) : null;
+    }
+
+    /** Si alguna actuación quedaría fuera al cambiar las fechas del festival. */
+    public function hayFueraDeFechas(int $festivalId, string $fechaInicio, string $fechaFin): bool {
+        foreach ($this->getByFestival($festivalId) as $actuacion) {
+            if ($actuacion->getDia() < $fechaInicio || $actuacion->getDia() > $fechaFin) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public function crear(array $datos): int {
+        $stmt = $this->db->prepare('INSERT INTO actuacion (artista_id, escenario_id, inicio, fin) VALUES (?, ?, ?, ?)');
+        $stmt->bind_param('iiss', $datos['artista_id'], $datos['escenario_id'], $datos['inicio'], $datos['fin']);
+        $stmt->execute();
+        return (int)$this->db->insert_id;
+    }
+
+    public function actualizar(int $id, array $datos): void {
+        $stmt = $this->db->prepare('UPDATE actuacion SET artista_id = ?, escenario_id = ?, inicio = ?, fin = ? WHERE id = ?');
+        $stmt->bind_param('iissi', $datos['artista_id'], $datos['escenario_id'], $datos['inicio'], $datos['fin'], $id);
+        $stmt->execute();
+    }
+
+    public function borrar(int $id): void {
+        $stmt = $this->db->prepare('DELETE FROM actuacion WHERE id = ?');
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
+    }
+}

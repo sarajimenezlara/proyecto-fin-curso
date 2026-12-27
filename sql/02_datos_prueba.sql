@@ -39,14 +39,14 @@ INSERT INTO escenario (id, festival_id, nombre, aforo, hora_apertura, hora_cierr
 INSERT INTO genero (id, nombre) VALUES
   (1, 'Indie'), (2, 'Rock'), (3, 'Electrónica'), (4, 'Pop'), (5, 'Folk');
 
--- Los artistas 3 a 6 no tienen cuenta: los añadió un organizador.
-INSERT INTO artista (id, usuario_id, nombre, descripcion, necesidades_tecnicas, minutos_montaje) VALUES
-  (1, 5,    'Luna de Cobre',       'Dúo de indie y folk.',            '2 micrófonos y 1 piano eléctrico', 20),
-  (2, 6,    'DJ Farola',           'Sesiones de electrónica.',        'Mesa de mezclas y 2 monitores',    10),
-  (3, NULL, 'Los Paraguas Rotos',  'Banda de rock de cinco personas.','Batería completa y 4 micrófonos',  30),
-  (4, NULL, 'Nube Norte',          'Pop con sintetizadores.',         '3 micrófonos y 2 teclados',        20),
-  (5, NULL, 'Verbena Eléctrica',   'Electrónica con percusión.',      'Percusión y mesa de mezclas',      25),
-  (6, NULL, 'Tres Estaciones',     'Trío de folk acústico.',          '3 micrófonos',                     15);
+-- Los artistas 3 a 6 no tienen cuenta: el 5 lo añadió Nadia y los demás, Olga.
+INSERT INTO artista (id, usuario_id, creado_por, nombre, descripcion, necesidades_tecnicas, minutos_montaje) VALUES
+  (1, 5,    NULL, 'Luna de Cobre',       'Dúo de indie y folk.',            '2 micrófonos y 1 piano eléctrico', 20),
+  (2, 6,    NULL, 'DJ Farola',           'Sesiones de electrónica.',        'Mesa de mezclas y 2 monitores',    10),
+  (3, NULL, 2,    'Los Paraguas Rotos',  'Banda de rock de cinco personas.','Batería completa y 4 micrófonos',  30),
+  (4, NULL, 2,    'Nube Norte',          'Pop con sintetizadores.',         '3 micrófonos y 2 teclados',        20),
+  (5, NULL, 4,    'Verbena Eléctrica',   'Electrónica con percusión.',      'Percusión y mesa de mezclas',      25),
+  (6, NULL, 2,    'Tres Estaciones',     'Trío de folk acústico.',          '3 micrófonos',                     15);
 
 INSERT INTO artista_genero (artista_id, genero_id) VALUES
   (1,1), (1,5), (2,3), (3,2), (4,4), (4,3), (5,3), (6,5);

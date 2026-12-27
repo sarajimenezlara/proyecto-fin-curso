@@ -1,6 +1,5 @@
 <?php
 require_once __DIR__ . '/mainController.php';
-require_once __DIR__ . '/../models/repositories/EscenarioRepository.php';
 
 /** Cambiar y borrar escenarios. Se crean en /api/festivales/{id}/escenarios */
 class EscenarioController extends MainController {

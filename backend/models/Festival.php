@@ -12,6 +12,8 @@ class Festival {
     ) {}
 
     public function getId(): int { return $this->id; }
+    public function getFechaInicio(): string { return $this->fechaInicio; }
+    public function getFechaFin(): string { return $this->fechaFin; }
     public function isPublicado(): bool { return $this->estado === 'publicado'; }
 
     public function toArray(): array {

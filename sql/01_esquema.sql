@@ -54,15 +54,18 @@ CREATE TABLE escenario (
   CONSTRAINT fk_escenario_festival FOREIGN KEY (festival_id) REFERENCES festival(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- usuario_id puede ser NULL: el organizador puede añadir artistas sin cuenta.
+-- usuario_id es la cuenta del artista. Es NULL si lo ha añadido un organizador:
+-- entonces creado_por dice quién fue, que es quien puede cambiar la ficha.
 CREATE TABLE artista (
   id                   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   usuario_id           INT UNSIGNED NULL UNIQUE,
+  creado_por           INT UNSIGNED NULL,
   nombre               VARCHAR(120) NOT NULL,
   descripcion          TEXT NULL,
   necesidades_tecnicas TEXT NULL,
   minutos_montaje      INT UNSIGNED NOT NULL DEFAULT 15,
-  CONSTRAINT fk_artista_usuario FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE SET NULL
+  CONSTRAINT fk_artista_usuario FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE SET NULL,
+  CONSTRAINT fk_artista_creador FOREIGN KEY (creado_por) REFERENCES usuario(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
 CREATE TABLE genero (

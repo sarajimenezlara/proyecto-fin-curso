@@ -44,7 +44,34 @@ React oculta lo que no toca ver, pero solo por comodidad. El usuario se lee de l
 - El administrador puede **retirar** un festival publicado (pasarlo a borrador), pero no cambiarlo ni publicarlo.
 - Para borrar un festival hay que pasarlo antes a borrador. Un escenario con actuaciones no se puede borrar.
 - Si un escenario cierra a una hora menor que la de apertura (de 18:00 a 03:00), se entiende que cierra de madrugada.
-- Un artista con cuenta gestiona su propia ficha. Las de artistas sin cuenta las puede cambiar cualquier organizador.
+- Un artista con cuenta gestiona su propia ficha. La de un artista sin cuenta solo la puede cambiar **quien la añadió** (`artista.creado_por`) y el administrador. Los demás organizadores la ven y pueden usarla en su horario.
+
+## Horario y conflictos
+
+El horario se ve como una parrilla: los escenarios en columnas y las horas en filas.
+
+**Qué se comprueba.** `backend/models/DetectorConflictos.php` recibe las actuaciones y devuelve la lista de avisos:
+
+| Tipo | Cuándo avisa |
+|---|---|
+| `escenario` | Dos actuaciones coinciden en el mismo escenario |
+| `artista` | Un artista está en dos sitios a la vez, también si el otro es un festival publicado |
+| `montaje` | Entre una actuación y la siguiente no da tiempo a montar |
+| `horario` | La actuación no cabe entre la apertura y el cierre del escenario |
+
+Dos actuaciones se solapan si **cada una empieza antes de que acabe la otra**. Con esa regla, una que acaba a las 21:00 y otra que empieza a las 21:00 no se solapan.
+
+**Avisa, no bloquea.** Una actuación con conflictos se guarda igual, porque mientras se prepara un horario es normal mover varias cosas hasta que encajan. Lo que sí se rechaza son los datos imposibles, como un día que no es del festival o un escenario de otro.
+
+**La madrugada.** Un concierto a la 01:00 del día 11 es, para el público, de la noche del 10. Por eso el día del festival va de 08:00 a 08:00:
+
+- En la base de datos se guarda la fecha real (`2026-07-11 01:00`).
+- `Actuacion::calcularFechas()` pasa del día y la hora del formulario a la fecha real, y `getDia()` hace lo contrario.
+- En React, `aMinutos()` cuenta los minutos desde las 08:00, y así la 01:00 se dibuja debajo de las 23:00.
+
+**Cómo se dibuja.** En `Parrilla.tsx`, cada minuto son 1,4 píxeles: la hora de inicio da la posición y la duración, la altura. Si dos actuaciones coinciden, `repartirEnCarriles()` las pone una al lado de la otra. El fondo gris son las horas en que el escenario está cerrado.
+
+**Quién ve los avisos.** El organizador del festival y el administrador. A los demás, la API les envía la lista vacía. Tampoco se avisa de choques con el borrador de otro organizador, para no descubrirlo.
 
 ## Páginas de React
 
@@ -55,7 +82,7 @@ React Router enseña una página u otra según la dirección, sin recargar la we
 | `/` | Festivales publicados y «Tus festivales» | Todos |
 | `/entrar` | Entrar o crear cuenta | Sin sesión |
 | `/festivales/nuevo` | Crear un festival | Con sesión |
-| `/festivales/3` | Ficha del festival; con más botones si lo organizas | Todos, si está publicado |
+| `/festivales/3` | Ficha y horario del festival; con más botones si lo organizas | Todos, si está publicado |
 | `/artistas` | Fichas de artistas | Organizadores y admin |
 | `/mi-ficha` | Mi ficha de artista | Artistas |
 | `/cuentas` | Bloquear cuentas | Admin |
@@ -80,14 +107,19 @@ React Router enseña una página u otra según la dirección, sin recargar la we
 | DELETE | `/api/festivales/{id}` | Su organizador | Lo borra, si está en borrador |
 | PUT | `/api/festivales/{id}/estado` | Su organizador; el admin solo para retirarlo | Lo publica o lo pasa a borrador |
 | POST | `/api/festivales/{id}/escenarios` | Su organizador | Añade un escenario |
+| GET | `/api/festivales/{id}/horario` | Quien puede ver el festival | Actuaciones, y los conflictos si lo organizas o eres admin |
+| POST | `/api/festivales/{id}/actuaciones` | Su organizador | Añade una actuación |
+| PUT, DELETE | `/api/actuaciones/{id}` | El organizador del festival | Cambia o borra una actuación |
 | PUT, DELETE | `/api/escenarios/{id}` | El organizador del festival | Cambia o borra un escenario |
 | GET, POST | `/api/artistas` | Organizadores y admin | Lista de artistas, o añade uno sin cuenta |
 | GET | `/api/artistas/generos` | Con sesión | Géneros musicales |
 | GET | `/api/artistas/mia` | Artistas | Mi ficha |
-| PUT | `/api/artistas/{id}` | El propio artista; si no tiene cuenta, los organizadores | Cambia una ficha |
+| PUT | `/api/artistas/{id}` | El propio artista; si no tiene cuenta, quien la añadió. El admin, siempre | Cambia una ficha |
 
 ## Decisiones
 
+- **Los conflictos los busca PHP,** no la base de datos ni la IA. La base de datos los permite para poder avisar, y la IA solo hará propuestas que se comprobarán con el mismo detector.
+- **No se pueden cambiar las fechas** de un festival si alguna actuación quedaría fuera: habría actuaciones que no se ven en ningún día.
 - **Sin framework:** el código es más largo, pero se ve y se puede explicar cada paso.
 - **Al registrarse como artista** se crea también su ficha, dentro de una transacción: o se guardan las dos cosas o ninguna.
 - **Nadie puede registrarse como administrador:** PHP rechaza ese valor aunque se envíe a mano.

@@ -4,6 +4,7 @@ import Boton from "../components/Boton";
 import FestivalForm from "../components/FestivalForm";
 import MensajeError from "../components/MensajeError";
 import SeccionEscenarios from "../components/SeccionEscenarios";
+import SeccionHorario from "../components/SeccionHorario";
 import { mensajeDeError } from "../services/api";
 import {
   actualizarFestival,
@@ -141,6 +142,8 @@ function FestivalPage({ usuario, onCambio }: FestivalPageProps) {
       <div className="mt-4">
         <MensajeError texto={error} />
       </div>
+
+      <SeccionHorario festival={festival} puedeEditar={esOrganizador} />
 
       <SeccionEscenarios
         festivalId={festival.id}

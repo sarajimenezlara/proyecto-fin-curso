@@ -7,3 +7,27 @@ export function formatearFechas(inicio: string, fin: string): string {
   const hasta = new Date(`${fin}T00:00`);
   return formato.formatRange(desde, hasta);
 }
+
+const formatoDia = new Intl.DateTimeFormat("es-ES", {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+});
+
+// "2026-07-10" -> "vie, 10 jul"
+export function formatearDia(dia: string): string {
+  return formatoDia.format(new Date(`${dia}T00:00`));
+}
+
+// Todos los días del festival, del primero al último
+export function listarDias(inicio: string, fin: string): string[] {
+  const dias: string[] = [];
+  // En UTC (la Z), porque toISOString() siempre devuelve la fecha en UTC
+  const fecha = new Date(`${inicio}T00:00Z`);
+  const ultimo = new Date(`${fin}T00:00Z`);
+  while (fecha <= ultimo) {
+    dias.push(fecha.toISOString().slice(0, 10));
+    fecha.setUTCDate(fecha.getUTCDate() + 1);
+  }
+  return dias;
+}

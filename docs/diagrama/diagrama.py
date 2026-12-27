@@ -2,8 +2,8 @@
 import os
 W, HEAD, ROW = 225, 26, 20
 X = {"A": 10, "B": 297, "C": 592}
-Y = {1: 10, 2: 234, 3: 438, 4: 622}
-ANCHO, ALTO = 853, 786
+Y = {1: 10, 2: 234, 3: 452, 4: 656}
+ANCHO, ALTO = 853, 820
 
 # tabla: (columna, fila, [(clave, campo, tipo)])
 T = {
@@ -14,7 +14,7 @@ T = {
  "usuario": ("B", 2, [("PK","id","INT"),("","nombre","VARCHAR"),("","email","VARCHAR"),("","password_hash","VARCHAR"),("","rol","ENUM"),("","activo","BOOLEAN"),("","creado_en","DATETIME")]),
  "solicitud": ("C", 2, [("PK","id","INT"),("FK","artista_id","INT"),("FK","festival_id","INT"),("","mensaje","TEXT"),("","estado","ENUM"),("","creada_en","DATETIME")]),
  "artista_genero": ("A", 3, [("PK FK","artista_id","INT"),("PK FK","genero_id","INT")]),
- "artista": ("B", 3, [("PK","id","INT"),("FK","usuario_id","INT"),("","nombre","VARCHAR"),("","descripcion","TEXT"),("","necesidades_tecnicas","TEXT"),("","minutos_montaje","INT")]),
+ "artista": ("B", 3, [("PK","id","INT"),("FK","usuario_id","INT"),("FK","creado_por","INT"),("","nombre","VARCHAR"),("","descripcion","TEXT"),("","necesidades_tecnicas","TEXT"),("","minutos_montaje","INT")]),
  "escenario": ("C", 3, [("PK","id","INT"),("FK","festival_id","INT"),("","nombre","VARCHAR"),("","aforo","INT"),("","hora_apertura","TIME"),("","hora_cierre","TIME")]),
  "genero": ("A", 4, [("PK","id","INT"),("","nombre","VARCHAR")]),
  "actuacion": ("B", 4, [("PK","id","INT"),("FK","artista_id","INT"),("FK","escenario_id","INT"),("","inicio","DATETIME"),("","fin","DATETIME")]),
@@ -40,6 +40,11 @@ def linea(puntos, d1, t1, d2, t2):
     o.append('<path d="M' + " L".join(f"{x},{y}" for x, y in puntos) + f'" fill="none" stroke="{LINEA}" stroke-width="1.6" stroke-linejoin="round"/>')
     marca(*puntos[0], d1, t1); marca(*puntos[-1], d2, t2)
 
+def nota(x, texto):
+    """Texto junto a las dos líneas que van de usuario a artista."""
+    y = (caja("usuario")[3] + Y[3]) / 2 + 4
+    o.append(f'<text x="{x}" y="{y}" font-family="Liberation Sans, Arial, sans-serif" font-size="12" fill="#334155">{texto}</text>')
+
 A2, B1, B2, C1 = X["A"]+W, X["B"], X["B"]+W, X["C"]; C2 = C1+W
 ca, cb, cc = X["A"]+W/2, X["B"]+W/2, X["C"]+W/2
 b = lambda n: caja(n)[3]
@@ -47,17 +52,19 @@ linea([(A2,66),(B1,66)], "der","N","izq","1")                                   
 linea([(B2,66),(C1,66)], "der","N","izq","1")                                   # miembro_festival - festival
 linea([(cb,b("miembro_festival")),(cb,Y[2])], "aba","N","arr","1")              # miembro_festival - usuario
 linea([(cc,b("festival")),(cc,Y[2])], "aba","1","arr","N")                      # festival - solicitud
-linea([(cb,b("usuario")),(cb,Y[3])], "aba","1","arr","01")                      # usuario - artista
+linea([(cb-75,b("usuario")),(cb-75,Y[3])], "aba","01","arr","01")               # usuario - artista (su cuenta)
+linea([(cb+15,b("usuario")),(cb+15,Y[3])], "aba","01","arr","N")                # usuario - artista (quien lo añadió)
+nota(cb-64, "su cuenta"); nota(cb+26, "creado por")
 linea([(cb,b("artista")),(cb,Y[4])], "aba","1","arr","N")                       # artista - actuacion
-linea([(A2,484),(B1,484)], "der","N","izq","1")                                 # artista_genero - artista
+linea([(A2,498),(B1,498)], "der","N","izq","1")                                 # artista_genero - artista
 linea([(ca,b("artista_genero")),(ca,Y[4])], "aba","N","arr","1")                # artista_genero - genero
 linea([(A2,270),(B1,270)], "der","N","izq","1")                                 # favorito - usuario
-linea([(A2,290),(266,290),(266,678),(B1,678)], "der","N","izq","1")             # favorito - actuacion
+linea([(A2,290),(266,290),(266,712),(B1,712)], "der","N","izq","1")             # favorito - actuacion
 linea([(cc,b("escenario")),(cc,Y[4])], "aba","1","arr","N")                     # escenario - registro_aforo
-linea([(C2,136),(838,136),(838,494),(C2,494)], "der","1","der","N")             # festival - escenario
-linea([(C1,350),(572,350),(572,474),(B2,474)], "izq","N","der","1")             # solicitud - artista
-linea([(C1,534),(572,534),(572,658),(B2,658)], "izq","1","der","N")             # escenario - actuacion
-linea([(B2,310),(550,310),(550,698),(C1,698)], "der","1","izq","N")             # usuario - registro_aforo
+linea([(C2,136),(838,136),(838,508),(C2,508)], "der","1","der","N")             # festival - escenario
+linea([(C1,350),(572,350),(572,488),(B2,488)], "izq","N","der","1")             # solicitud - artista
+linea([(C1,548),(572,548),(572,692),(B2,692)], "izq","1","der","N")             # escenario - actuacion
+linea([(B2,310),(550,310),(550,732),(C1,732)], "der","1","izq","N")             # usuario - registro_aforo
 
 F = 'font-family="Liberation Sans, Arial, sans-serif"'
 for n, (_, _, campos) in T.items():
@@ -76,7 +83,7 @@ for n, (_, _, campos) in T.items():
         o.append(f'<text x="{nx}" y="{y+15}" {F} font-size="14" fill="#0f172a"{" font-weight=\"700\"" if "PK" in k else ""}>{campo}</text>')
         o.append(f'<text x="{x2-7}" y="{y+14.5}" {F} font-size="11" fill="#64748b" text-anchor="end">{tipo}</text>')
 
-y = 769
+y = 803
 def ley(x, t): o.append(f'<text x="{x}" y="{y+4.5}" {F} font-size="13" fill="#334155">{t}</text>')
 for x, tipo, t in [(12,"1","uno"),(98,"01","cero o uno"),(230,"N","muchos")]:
     o.append(f'<path d="M{x} {y} h32" stroke="{LINEA}" stroke-width="1.6"/>'); marca(x+32, y, "izq", tipo)

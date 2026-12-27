@@ -13,6 +13,7 @@ class ArtistaRepository {
         return new Artista(
             (int)$row['id'],
             $row['usuario_id'] === null ? null : (int)$row['usuario_id'],
+            $row['creado_por'] === null ? null : (int)$row['creado_por'],
             $row['nombre'],
             $row['descripcion'] ?? '',
             $row['necesidades_tecnicas'] ?? '',
@@ -66,15 +67,16 @@ class ArtistaRepository {
     /**
      * Crea la ficha (id null) o cambia la que ya existe, junto con sus géneros.
      * Va en una transacción porque toca dos tablas.
+     * $creadoPor solo se guarda al crearla: cambiar la ficha no cambia de quién es.
      */
-    public function guardar(?int $id, array $datos): int {
+    public function guardar(?int $id, array $datos, ?int $creadoPor = null): int {
         $this->db->begin_transaction();
         try {
             if ($id === null) {
                 $stmt = $this->db->prepare(
-                    'INSERT INTO artista (nombre, descripcion, necesidades_tecnicas, minutos_montaje) VALUES (?, ?, ?, ?)'
+                    'INSERT INTO artista (creado_por, nombre, descripcion, necesidades_tecnicas, minutos_montaje) VALUES (?, ?, ?, ?, ?)'
                 );
-                $stmt->bind_param('sssi', $datos['nombre'], $datos['descripcion'],
+                $stmt->bind_param('isssi', $creadoPor, $datos['nombre'], $datos['descripcion'],
                     $datos['necesidades_tecnicas'], $datos['minutos_montaje']);
                 $stmt->execute();
                 $id = (int)$this->db->insert_id;

@@ -4,6 +4,7 @@ class Artista {
     public function __construct(
         private int $id,
         private ?int $usuarioId,
+        private ?int $creadoPor,
         private string $nombre,
         private string $descripcion,
         private string $necesidadesTecnicas,
@@ -13,6 +14,7 @@ class Artista {
 
     public function getId(): int { return $this->id; }
     public function getUsuarioId(): ?int { return $this->usuarioId; }
+    public function getCreadoPor(): ?int { return $this->creadoPor; }
 
     public function toArray(): array {
         return [
