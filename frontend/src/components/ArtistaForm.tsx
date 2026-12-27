@@ -1,6 +1,8 @@
+import { escribirDescripcion } from "../services/iaApi";
 import type { Artista, DatosArtista, Genero } from "../types/Artista";
 import AreaTexto from "./AreaTexto";
 import Campo from "./Campo";
+import DescripcionConIA from "./DescripcionConIA";
 import Formulario from "./Formulario";
 
 type ArtistaFormProps = {
@@ -10,23 +12,23 @@ type ArtistaFormProps = {
   onCancelar?: () => void;
 };
 
+function leerDatos(formData: FormData): DatosArtista {
+  return {
+    nombre: String(formData.get("nombre")),
+    descripcion: String(formData.get("descripcion")),
+    necesidades_tecnicas: String(formData.get("necesidades_tecnicas")),
+    minutos_montaje: Number(formData.get("minutos_montaje")),
+    generos: formData.getAll("generos").map(Number),
+  };
+}
+
 function ArtistaForm({ artista, generos, onGuardar, onCancelar }: ArtistaFormProps) {
   const elegidos = artista?.generos.map((g) => g.id) ?? [];
-
-  function guardar(formData: FormData): Promise<void> {
-    return onGuardar({
-      nombre: String(formData.get("nombre")),
-      descripcion: String(formData.get("descripcion")),
-      necesidades_tecnicas: String(formData.get("necesidades_tecnicas")),
-      minutos_montaje: Number(formData.get("minutos_montaje")),
-      generos: formData.getAll("generos").map(Number),
-    });
-  }
 
   return (
     <Formulario
       textoBoton={artista ? "Guardar cambios" : "Añadir artista"}
-      onGuardar={guardar}
+      onGuardar={(formData) => onGuardar(leerDatos(formData))}
       onCancelar={onCancelar}
     >
       <Campo id="nombre" etiqueta="Nombre" defaultValue={artista?.nombre} maxLength={120} />
@@ -46,7 +48,12 @@ function ArtistaForm({ artista, generos, onGuardar, onCancelar }: ArtistaFormPro
           ))}
         </div>
       </fieldset>
-      <AreaTexto id="descripcion" etiqueta="Descripción" valor={artista?.descripcion} />
+      <DescripcionConIA
+        valor={artista?.descripcion}
+        onEscribir={(formData) =>
+          escribirDescripcion({ tipo: "artista", ...leerDatos(formData) })
+        }
+      />
       <AreaTexto
         id="necesidades_tecnicas"
         etiqueta="Necesidades técnicas"

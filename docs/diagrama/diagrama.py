@@ -2,7 +2,7 @@
 import os
 W, HEAD, ROW = 225, 26, 20
 X = {"A": 10, "B": 297, "C": 592}
-Y = {1: 10, 2: 234, 3: 452, 4: 656}
+Y = {1: 10, 2: 234, 3: 452, 4: 656, "2a": 184, "2b": 304}  # 2a y 2b: dos tablas pequeñas en la fila 2
 ANCHO, ALTO = 853, 820
 
 # tabla: (columna, fila, [(clave, campo, tipo)])
@@ -10,7 +10,8 @@ T = {
  "turno": ("A", 1, [("PK","id","INT"),("FK","miembro_festival_id","INT"),("","zona","VARCHAR"),("","inicio","DATETIME"),("","fin","DATETIME")]),
  "miembro_festival": ("B", 1, [("PK","id","INT"),("FK","usuario_id","INT"),("FK","festival_id","INT"),("","rol","ENUM")]),
  "festival": ("C", 1, [("PK","id","INT"),("","nombre","VARCHAR"),("","descripcion","TEXT"),("","lugar","VARCHAR"),("","tipo_musica","VARCHAR"),("","fecha_inicio","DATE"),("","fecha_fin","DATE"),("","estado","ENUM")]),
- "favorito": ("A", 2, [("PK FK","usuario_id","INT"),("PK FK","actuacion_id","INT")]),
+ "uso_ia": ("A", "2a", [("PK FK","usuario_id","INT"),("PK","dia","DATE"),("","usos","INT")]),
+ "favorito": ("A", "2b", [("PK FK","usuario_id","INT"),("PK FK","actuacion_id","INT")]),
  "usuario": ("B", 2, [("PK","id","INT"),("","nombre","VARCHAR"),("","email","VARCHAR"),("","password_hash","VARCHAR"),("","rol","ENUM"),("","activo","BOOLEAN"),("","creado_en","DATETIME")]),
  "solicitud": ("C", 2, [("PK","id","INT"),("FK","artista_id","INT"),("FK","festival_id","INT"),("","mensaje","TEXT"),("","estado","ENUM"),("","creada_en","DATETIME")]),
  "artista_genero": ("A", 3, [("PK FK","artista_id","INT"),("PK FK","genero_id","INT")]),
@@ -58,8 +59,9 @@ nota(cb-64, "su cuenta"); nota(cb+26, "creado por")
 linea([(cb,b("artista")),(cb,Y[4])], "aba","1","arr","N")                       # artista - actuacion
 linea([(A2,498),(B1,498)], "der","N","izq","1")                                 # artista_genero - artista
 linea([(ca,b("artista_genero")),(ca,Y[4])], "aba","N","arr","1")                # artista_genero - genero
-linea([(A2,270),(B1,270)], "der","N","izq","1")                                 # favorito - usuario
-linea([(A2,290),(266,290),(266,712),(B1,712)], "der","N","izq","1")             # favorito - actuacion
+linea([(A2,250),(B1,250)], "der","N","izq","1")                                 # uso_ia - usuario
+linea([(A2,340),(B1,340)], "der","N","izq","1")                                 # favorito - usuario
+linea([(A2,360),(266,360),(266,712),(B1,712)], "der","N","izq","1")             # favorito - actuacion
 linea([(cc,b("escenario")),(cc,Y[4])], "aba","1","arr","N")                     # escenario - registro_aforo
 linea([(C2,136),(838,136),(838,508),(C2,508)], "der","1","der","N")             # festival - escenario
 linea([(C1,350),(572,350),(572,488),(B2,488)], "izq","N","der","1")             # solicitud - artista

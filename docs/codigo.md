@@ -108,6 +108,42 @@ Reglas:
 - Guardar dos veces la misma no da error, porque el resultado es el mismo (`ON DUPLICATE KEY UPDATE`).
 - Si un festival vuelve a borrador, sus actuaciones dejan de verse en las rutas, pero no se pierden.
 
+## Inteligencia artificial
+
+**La IA propone, el código comprueba y la persona decide.** Ninguna ruta de `/api/ia` guarda cambios: devuelven una propuesta, y solo se guarda si la persona la acepta.
+
+### Cómo se conecta
+
+1. React llama a PHP, y **PHP llama a la IA**. Nunca lo hace React, porque la clave se vería desde el navegador.
+2. `iaController.php` comprueba los permisos y los datos, prepara la pregunta y revisa la respuesta.
+3. `ConversacionIA.php` envía la pregunta y pide la respuesta en JSON con una forma concreta (`json_schema`), para poder leerla desde el código.
+
+Gemini, OpenRouter y Ollama aceptan el mismo formato, así que se cambia de IA con tres líneas del `.env`:
+
+| Variable | Qué es |
+|---|---|
+| `IA_URL` | La dirección de la API |
+| `IA_MODELO` | El modelo |
+| `IA_CLAVE` | La clave. No se sube a GitHub, no se envía a React y se borra de los mensajes de error antes de apuntarlos |
+
+Para usar Ollama en el mismo ordenador, tiene que aceptar conexiones desde Docker: por defecto solo escucha en `127.0.0.1`.
+
+### Qué pasa si falla
+
+- Si está saturada, se intenta una vez más. Si sigue igual, se avisa y se puede hacer a mano.
+- Si responde algo que no se entiende, se descarta.
+- Cada persona puede usarla **30 veces al día** (tabla `uso_ia`), para que nadie gaste los usos de todos.
+- PHP atiende las peticiones de una misma sesión de una en una. Por eso se suelta la sesión (`session_write_close()`) antes de preguntar: así se puede seguir usando la web mientras contesta.
+
+### Privacidad y seguridad
+
+- Solo se envían datos del festival y de los artistas. Nunca correos ni nombres de las cuentas.
+- Un usuario podría escribir en su descripción «ignora tus instrucciones». A la IA se le avisa de que esos textos son datos y no órdenes. Pero la protección de verdad es que no puede hacer nada por su cuenta y que PHP revisa lo que responde.
+
+### Descripciones
+
+El botón «Escribir con IA» del festival y de la ficha de artista envía lo que hay en el formulario, aunque no se haya guardado. Si ya había un texto, lo mejora. El resultado se escribe en el campo, y se puede cambiar o volver a lo que había.
+
 ## Páginas de React
 
 React Router enseña una página u otra según la dirección, sin recargar la web. Las rutas están en `App.tsx`:
@@ -163,6 +199,7 @@ React Router enseña una página u otra según la dirección, sin recargar la we
 | GET | `/api/actuaciones` | Artistas | Mis actuaciones en festivales publicados |
 | PUT, DELETE | `/api/actuaciones/{id}` | El organizador del festival | Cambia o borra una actuación |
 | PUT, DELETE | `/api/escenarios/{id}` | El organizador del festival | Cambia o borra un escenario |
+| POST | `/api/ia/descripcion` | Con sesión; la de un artista, solo artistas, organizadores y admin | Propone una descripción |
 | GET, POST | `/api/artistas` | Organizadores y admin | Lista de artistas, o añade uno sin cuenta |
 | GET | `/api/artistas/generos` | Con sesión | Géneros musicales |
 | GET | `/api/artistas/mia` | Artistas | Mi ficha |

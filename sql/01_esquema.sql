@@ -1,5 +1,5 @@
 -- Plataforma de gestión de festivales y eventos musicales
--- Crea la base de datos y sus 12 tablas (MariaDB).
+-- Crea la base de datos y sus 13 tablas (MariaDB).
 -- No borra nada: si las tablas ya existen, se para con un error.
 
 CREATE DATABASE IF NOT EXISTS festivales
@@ -138,4 +138,13 @@ CREATE TABLE registro_aforo (
   INDEX idx_registro_escenario (escenario_id, registrado_en),
   CONSTRAINT fk_registro_escenario FOREIGN KEY (escenario_id) REFERENCES escenario(id) ON DELETE CASCADE,
   CONSTRAINT fk_registro_usuario   FOREIGN KEY (usuario_id)   REFERENCES usuario(id)
+) ENGINE=InnoDB;
+
+-- Cuántas veces ha usado la IA cada persona cada día, para poner un límite.
+CREATE TABLE uso_ia (
+  usuario_id INT UNSIGNED NOT NULL,
+  dia        DATE NOT NULL,
+  usos       INT UNSIGNED NOT NULL,
+  PRIMARY KEY (usuario_id, dia),
+  CONSTRAINT fk_uso_ia_usuario FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;

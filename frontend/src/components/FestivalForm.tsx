@@ -1,6 +1,7 @@
 import type { DatosFestival, Festival } from "../types/Festival";
-import AreaTexto from "./AreaTexto";
+import { escribirDescripcion } from "../services/iaApi";
 import Campo from "./Campo";
+import DescripcionConIA from "./DescripcionConIA";
 import Formulario from "./Formulario";
 
 type FestivalFormProps = {
@@ -9,23 +10,23 @@ type FestivalFormProps = {
   onCancelar: () => void;
 };
 
-function FestivalForm({ festival, onGuardar, onCancelar }: FestivalFormProps) {
-  function guardar(formData: FormData): Promise<void> {
-    const texto = (campo: string) => String(formData.get(campo));
-    return onGuardar({
-      nombre: texto("nombre"),
-      lugar: texto("lugar"),
-      tipo_musica: texto("tipo_musica"),
-      descripcion: texto("descripcion"),
-      fecha_inicio: texto("fecha_inicio"),
-      fecha_fin: texto("fecha_fin"),
-    });
-  }
+function leerDatos(formData: FormData): DatosFestival {
+  const texto = (campo: string) => String(formData.get(campo));
+  return {
+    nombre: texto("nombre"),
+    lugar: texto("lugar"),
+    tipo_musica: texto("tipo_musica"),
+    descripcion: texto("descripcion"),
+    fecha_inicio: texto("fecha_inicio"),
+    fecha_fin: texto("fecha_fin"),
+  };
+}
 
+function FestivalForm({ festival, onGuardar, onCancelar }: FestivalFormProps) {
   return (
     <Formulario
       textoBoton={festival ? "Guardar cambios" : "Crear festival"}
-      onGuardar={guardar}
+      onGuardar={(formData) => onGuardar(leerDatos(formData))}
       onCancelar={onCancelar}
     >
       <Campo id="nombre" etiqueta="Nombre" defaultValue={festival?.nombre} maxLength={150} />
@@ -50,7 +51,12 @@ function FestivalForm({ festival, onGuardar, onCancelar }: FestivalFormProps) {
           defaultValue={festival?.fecha_fin}
         />
       </div>
-      <AreaTexto id="descripcion" etiqueta="Descripción" valor={festival?.descripcion} />
+      <DescripcionConIA
+        valor={festival?.descripcion}
+        onEscribir={(formData) =>
+          escribirDescripcion({ tipo: "festival", ...leerDatos(formData) })
+        }
+      />
     </Formulario>
   );
 }

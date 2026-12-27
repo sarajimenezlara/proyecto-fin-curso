@@ -31,6 +31,10 @@ services:
       DB_NAME: festivales
       DB_USER: ${DB_USER}
       DB_PASS: ${DB_PASS}
+      # Sin esto la web funciona igual, pero sin las ayudas de la IA
+      IA_URL: ${IA_URL:-}
+      IA_MODELO: ${IA_MODELO:-}
+      IA_CLAVE: ${IA_CLAVE:-}
     volumes:
       - ./backend:/var/www/html:ro
     ports:

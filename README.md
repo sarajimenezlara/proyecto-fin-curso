@@ -4,7 +4,7 @@ Proyecto de fin de curso de 2º de Desarrollo de Aplicaciones Web (DAW).
 
 Aplicación web para organizar festivales y conciertos. No vende entradas: ayuda a los organizadores a preparar el evento, reuniendo en un mismo sitio los artistas, los escenarios, los horarios y el personal.
 
-> **Estado:** en desarrollo. De momento hay cuentas con distintos roles, festivales con sus escenarios, fichas de artistas, el horario con avisos de conflictos, las solicitudes de los artistas, los turnos del personal y los favoritos. Faltan el aforo y la IA.
+> **Estado:** en desarrollo. De momento hay cuentas con distintos roles, festivales con sus escenarios, fichas de artistas, el horario con avisos de conflictos, las solicitudes de los artistas, los turnos del personal, los favoritos y la IA que escribe descripciones. Faltan el resto de la IA y el aforo.
 
 ## Qué va a tener
 
@@ -29,6 +29,8 @@ Hace falta tener Docker.
 cp .env.example .env      # y cambia las contraseñas
 docker compose up -d
 ```
+
+Las ayudas de la inteligencia artificial son opcionales. Para usarlas, crea una clave gratis en [Google AI Studio](https://aistudio.google.com/apikey) y ponla en `IA_CLAVE`, en el `.env`. Sin ella, el resto de la web funciona igual.
 
 La primera vez tarda un poco, porque descarga las imágenes, crea la base de datos y carga los datos de prueba.
 

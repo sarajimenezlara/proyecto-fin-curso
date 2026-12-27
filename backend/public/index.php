@@ -65,6 +65,10 @@ try {
             require_once __DIR__ . '/../controllers/favoritoController.php';
             $controller = new FavoritoController();
             break;
+        case 'ia':
+            require_once __DIR__ . '/../controllers/iaController.php';
+            $controller = new IaController();
+            break;
         case 'artistas':
             require_once __DIR__ . '/../controllers/artistaController.php';
             $controller = new ArtistaController();
