@@ -1,0 +1,15 @@
+# Contraseñas y claves
+.env
+.env.*
+!.env.example
+
+# Dependencias
+node_modules/
+vendor/
+
+# Generados
+dist/
+build/
+*.log
+__pycache__/
+.DS_Store
