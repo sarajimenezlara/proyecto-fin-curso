@@ -45,7 +45,7 @@ function MiRutaPage() {
     return (
       <li
         key={a.id}
-        className="flex flex-wrap items-start justify-between gap-3 rounded-md border border-slate-200 bg-white p-4"
+        className="flex items-start justify-between gap-3 rounded-md border border-slate-200 bg-white p-4"
       >
         <div className="max-w-lg">
           <p className="font-semibold">{a.artista}</p>
@@ -67,10 +67,11 @@ function MiRutaPage() {
         </div>
         <Boton
           estilo="secundario"
+          pequeno
           onClick={() => quitar(a.id)}
-          aria-label={`Quitar a ${a.artista} de mi ruta`}
+          aria-label={`Quitar de mi ruta: ${a.artista}`}
         >
-          Quitar
+          Quitar de mi ruta
         </Boton>
       </li>
     );

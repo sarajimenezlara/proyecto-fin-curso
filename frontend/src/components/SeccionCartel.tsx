@@ -1,8 +1,7 @@
 import { Link } from "react-router";
 import type { Escenario } from "../types/Festival";
 import type { Horario } from "../types/Horario";
-import ActuacionDelCartel from "./ActuacionDelCartel";
-import BotonFavorito from "./BotonFavorito";
+import ArtistaDelCartel from "./ArtistaDelCartel";
 
 type SeccionCartelProps = {
   horario: Horario;
@@ -38,42 +37,14 @@ function SeccionCartel({
       )}
       <ul className="mt-4 space-y-3">
         {horario.artistas.map((artista) => (
-          <li
+          <ArtistaDelCartel
             key={artista.id}
-            className="rounded-md border border-slate-200 bg-white p-4"
-          >
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h3 className="font-semibold">{artista.nombre}</h3>
-                <p className="text-slate-700">
-                  {artista.generos.map((g) => g.nombre).join(", ")}
-                </p>
-              </div>
-              {haySesion && (
-                <BotonFavorito
-                  tipo="artista"
-                  id={artista.id}
-                  nombre={artista.nombre}
-                  favorito={artista.favorito}
-                />
-              )}
-            </div>
-            <ul className="mt-3 space-y-3 border-t border-slate-200 pt-3">
-              {horario.actuaciones
-                .filter((a) => a.artista_id === artista.id)
-                .map((a) => (
-                  <ActuacionDelCartel
-                    key={a.id}
-                    actuacion={a}
-                    escenario={
-                      escenarios.find((e) => e.id === a.escenario_id)?.nombre ?? ""
-                    }
-                    haySesion={haySesion}
-                    onRuta={onRuta}
-                  />
-                ))}
-            </ul>
-          </li>
+            artista={artista}
+            actuaciones={horario.actuaciones.filter((a) => a.artista_id === artista.id)}
+            escenarios={escenarios}
+            haySesion={haySesion}
+            onRuta={onRuta}
+          />
         ))}
       </ul>
     </section>

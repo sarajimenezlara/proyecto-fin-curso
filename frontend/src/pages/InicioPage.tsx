@@ -43,27 +43,27 @@ function InicioPage({ usuario }: { usuario: Usuario | null }) {
       <ul className="mt-3 space-y-4">
         {festivales.map((f) => (
           <li key={f.id} className="rounded-md border border-slate-200 bg-white p-5">
-            <h3 className="text-lg font-semibold">
-              <Link to={`/festivales/${f.id}`} className="text-orange-800 underline">
-                {f.nombre}
-              </Link>
-            </h3>
-            <p className="text-slate-700">
-              {formatearFechas(f.fecha_inicio, f.fecha_fin)}, {f.lugar}
-            </p>
-            <p className="text-slate-700">{f.tipo_musica}</p>
-            {f.terminado && <p className="text-slate-700">Ya se ha celebrado</p>}
-            {f.descripcion && <p className="mt-2">{f.descripcion}</p>}
-            {usuario && (
-              <div className="mt-4">
+            <div className="flex items-start justify-between gap-3">
+              <h3 className="text-lg font-semibold">
+                <Link to={`/festivales/${f.id}`} className="text-orange-800 underline">
+                  {f.nombre}
+                </Link>
+              </h3>
+              {usuario && (
                 <BotonFavorito
                   tipo="festival"
                   id={f.id}
                   nombre={f.nombre}
                   favorito={f.favorito}
                 />
-              </div>
-            )}
+              )}
+            </div>
+            <p className="text-slate-700">
+              {formatearFechas(f.fecha_inicio, f.fecha_fin)}, {f.lugar}
+            </p>
+            <p className="text-slate-700">{f.tipo_musica}</p>
+            {f.terminado && <p className="text-slate-700">Ya se ha celebrado</p>}
+            {f.descripcion && <p className="mt-2">{f.descripcion}</p>}
           </li>
         ))}
       </ul>

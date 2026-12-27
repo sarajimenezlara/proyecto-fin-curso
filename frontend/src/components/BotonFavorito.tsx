@@ -35,9 +35,10 @@ function BotonFavorito({ tipo, id, nombre, favorito, onCambio }: BotonFavoritoPr
 
   const texto = marcado ? "Quitar de favoritos" : "Marcar como favorito";
   return (
-    <div>
+    <div className="max-w-48 shrink-0 text-right">
       <Boton
-        estilo="secundario"
+        estilo={marcado ? "marcado" : "secundario"}
+        pequeno
         onClick={cambiar}
         disabled={guardando}
         aria-label={`${texto}: ${nombre}`}

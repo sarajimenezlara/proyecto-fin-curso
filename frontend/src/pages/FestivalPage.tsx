@@ -114,7 +114,17 @@ function FestivalPage({ usuario, onCambio }: FestivalPageProps) {
           Borrador: solo lo ve el equipo del festival.
         </p>
       )}
-      <h1 className="text-3xl font-bold">{festival.nombre}</h1>
+      <div className="flex items-start justify-between gap-3">
+        <h1 className="text-3xl font-bold">{festival.nombre}</h1>
+        {usuario && publicado && (
+          <BotonFavorito
+            tipo="festival"
+            id={festival.id}
+            nombre={festival.nombre}
+            favorito={festival.favorito}
+          />
+        )}
+      </div>
       <p className="mt-2 text-slate-700">
         {formatearFechas(festival.fecha_inicio, festival.fecha_fin)}, {festival.lugar}
       </p>
@@ -123,16 +133,6 @@ function FestivalPage({ usuario, onCambio }: FestivalPageProps) {
         <p className="mt-4 max-w-2xl whitespace-pre-line">{festival.descripcion}</p>
       )}
 
-      {usuario && publicado && (
-        <div className="mt-6">
-          <BotonFavorito
-            tipo="festival"
-            id={festival.id}
-            nombre={festival.nombre}
-            favorito={festival.favorito}
-          />
-        </div>
-      )}
       {(esOrganizador || puedeRetirar) && (
         <div className="mt-6 flex flex-wrap gap-3">
           {esOrganizador && (

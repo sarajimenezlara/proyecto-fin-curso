@@ -42,7 +42,7 @@ function FavoritosPage() {
 
   const { festivales, artistas } = favoritos;
   const tarjeta =
-    "flex flex-wrap items-start justify-between gap-3 rounded-md border border-slate-200 bg-white p-4";
+    "flex items-start justify-between gap-3 rounded-md border border-slate-200 bg-white p-4";
 
   return (
     <>
