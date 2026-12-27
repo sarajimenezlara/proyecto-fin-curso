@@ -71,7 +71,7 @@ class DetectorConflictos {
         foreach ($actuaciones as $actuacion) {
             // Si se solapan, ya se ha avisado de algo peor
             if ($anterior && !$anterior->seSolapaCon($actuacion)) {
-                $hueco = Actuacion::minutosEntre($anterior->getFin(), $actuacion->getInicio());
+                $hueco = Fechas::minutosEntre($anterior->getFin(), $actuacion->getInicio());
                 if ($hueco < $actuacion->getMinutosMontaje()) {
                     $this->avisar('montaje', [$anterior, $actuacion],
                         "{$actuacion->getEscenario()}: {$actuacion->getArtista()} necesita {$actuacion->getMinutosMontaje()} min para montar y hay $hueco desde que acaba {$anterior->getArtista()}.");
@@ -89,9 +89,9 @@ class DetectorConflictos {
         $cierre = $escenario->getHoraCierre();
         $fecha = substr($actuacion->getInicio(), 0, 10);
         // De madrugada, el escenario sigue abierto desde el día anterior
-        foreach ([$fecha, Actuacion::sumarDias($fecha, -1)] as $dia) {
+        foreach ([$fecha, Fechas::sumarDias($fecha, -1)] as $dia) {
             $abre = "$dia $apertura";
-            $cierra = ($cierre <= $apertura ? Actuacion::sumarDias($dia, 1) : $dia) . " $cierre";
+            $cierra = ($cierre <= $apertura ? Fechas::sumarDias($dia, 1) : $dia) . " $cierre";
             if ($actuacion->getInicio() >= $abre && $actuacion->getFin() <= $cierra) {
                 return;
             }

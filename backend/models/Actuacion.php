@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/Fechas.php';
+
 /**
  * Un artista en un escenario, con fecha y hora de inicio y de fin.
  * Las fechas son textos como '2027-10-15 22:30': en ese orden se pueden
@@ -35,7 +37,7 @@ class Actuacion {
     /** Día del festival al que pertenece: la 01:00 del 11 de julio es la noche del 10. */
     public function getDia(): string {
         $dia = substr($this->inicio, 0, 10);
-        return substr($this->inicio, 11) < self::HORA_CORTE ? self::sumarDias($dia, -1) : $dia;
+        return substr($this->inicio, 11) < self::HORA_CORTE ? Fechas::sumarDias($dia, -1) : $dia;
     }
 
     /** "de 21:00 a 22:30", para los avisos. */
@@ -50,20 +52,8 @@ class Actuacion {
 
     /** Pasa del día del festival y las horas del formulario a fechas completas: [inicio, fin]. */
     public static function calcularFechas(string $dia, string $horaInicio, string $horaFin): array {
-        $diaInicio = $horaInicio < self::HORA_CORTE ? self::sumarDias($dia, 1) : $dia;
-        $diaFin = $horaFin <= $horaInicio ? self::sumarDias($diaInicio, 1) : $diaInicio;
-        return ["$diaInicio $horaInicio", "$diaFin $horaFin"];
-    }
-
-    public static function sumarDias(string $dia, int $dias): string {
-        return (new DateTimeImmutable($dia))->modify("$dias days")->format('Y-m-d');
-    }
-
-    /** En UTC, para que el cambio de hora de marzo y octubre no sume ni quite una hora. */
-    public static function minutosEntre(string $desde, string $hasta): int {
-        $utc = new DateTimeZone('UTC');
-        $segundos = (new DateTimeImmutable($hasta, $utc))->getTimestamp() - (new DateTimeImmutable($desde, $utc))->getTimestamp();
-        return intdiv($segundos, 60);
+        $fecha = $horaInicio < self::HORA_CORTE ? Fechas::sumarDias($dia, 1) : $dia;
+        return Fechas::tramo($fecha, $horaInicio, $horaFin);
     }
 
     public function toArray(): array {

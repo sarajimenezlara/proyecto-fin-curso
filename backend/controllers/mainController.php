@@ -6,6 +6,7 @@ require_once __DIR__ . '/../models/repositories/EscenarioRepository.php';
 require_once __DIR__ . '/../models/repositories/ArtistaRepository.php';
 require_once __DIR__ . '/../models/repositories/ActuacionRepository.php';
 require_once __DIR__ . '/../models/repositories/SolicitudRepository.php';
+require_once __DIR__ . '/../models/repositories/TurnoRepository.php';
 
 /**
  * Controlador base. Los demás heredan de él para responder siempre igual
@@ -186,9 +187,8 @@ class MainController {
             $this->error('Las horas no son válidas.', 422);
         }
         [$inicio, $fin] = Actuacion::calcularFechas($dia, $horaInicio, $horaFin);
-        // Si la hora de fin es anterior a la de inicio, se entiende que acaba al día siguiente.
-        // El máximo sirve para descubrir las que en realidad están puestas al revés.
-        if (Actuacion::minutosEntre($inicio, $fin) > 12 * 60) {
+        // El máximo sirve para descubrir las horas que en realidad están puestas al revés
+        if (Fechas::minutosEntre($inicio, $fin) > 12 * 60) {
             $this->error('Revisa las horas: una actuación no puede durar más de 12 horas.', 422);
         }
         return ['artista_id' => $artistaId, 'escenario_id' => $escenarioId, 'inicio' => $inicio, 'fin' => $fin];

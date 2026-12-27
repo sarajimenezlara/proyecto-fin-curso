@@ -6,6 +6,7 @@ import MensajeError from "../components/MensajeError";
 import PedirParticipar from "../components/PedirParticipar";
 import SeccionEscenarios from "../components/SeccionEscenarios";
 import SeccionHorario from "../components/SeccionHorario";
+import SeccionPersonal from "../components/SeccionPersonal";
 import SeccionSolicitudes from "../components/SeccionSolicitudes";
 import { mensajeDeError } from "../services/api";
 import {
@@ -160,6 +161,7 @@ function FestivalPage({ usuario, onCambio }: FestivalPageProps) {
         puedeEditar={esOrganizador}
         onCambio={recargar}
       />
+      {esOrganizador && <SeccionPersonal festival={festival} />}
     </>
   );
 }

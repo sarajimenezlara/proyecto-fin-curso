@@ -87,6 +87,18 @@ Reglas:
 - Aceptar no pone la actuación en el horario, porque falta decidir el escenario y la hora. Lo recuerda un aviso.
 - El artista solo ve sus actuaciones de festivales publicados. Si toca de madrugada, ve la **fecha real**, para que no se presente el día anterior.
 
+## Personal y turnos
+
+- El organizador añade a cada persona con su **correo exacto**. Tiene que tener ya una cuenta. No se puede buscar ni ver la lista de cuentas.
+- Cada turno tiene una zona, un día y unas horas. Se guarda en `turno`, unido a la participación de esa persona en ese festival (`miembro_festival`). Por eso, al quitarla del equipo se borran sus turnos de ese festival y no los de otros.
+- Cada trabajador ve los suyos, de todos sus festivales, en «Mis turnos».
+
+**Aquí un choque sí impide guardar.** En el horario se avisa y ya está, porque es un borrador que se va ordenando. Un turno es una orden para una persona, y no puede estar en dos sitios. Si choca con un turno de otro festival, se dice que está ocupada, pero no dónde.
+
+**Dos peticiones a la vez.** Comprobar y guardar son dos pasos. Si dos organizadores le dan un turno a la misma persona en el mismo instante, los dos podrían ver que está libre. Para evitarlo, `TurnoRepository::guardarSiEstaLibre()` abre una transacción y bloquea la fila de esa persona con `SELECT ... FOR UPDATE`: la segunda petición espera a que acabe la primera y entonces ya ve el turno nuevo.
+
+**La fecha es la real.** Las actuaciones usan la noche del festival, pero los turnos no, porque también los hay por la mañana y en los días de montaje (hasta una semana antes o después).
+
 ## Páginas de React
 
 React Router enseña una página u otra según la dirección, sin recargar la web. Las rutas están en `App.tsx`:
@@ -100,6 +112,7 @@ React Router enseña una página u otra según la dirección, sin recargar la we
 | `/artistas` | Fichas de artistas | Organizadores y admin |
 | `/mis-actuaciones` | Dónde y cuándo toco, y mis solicitudes | Artistas |
 | `/mi-ficha` | Mi ficha de artista | Artistas |
+| `/mis-turnos` | Cuándo y dónde trabajo | Trabajadores |
 | `/cuentas` | Bloquear cuentas | Admin |
 
 `Formulario.tsx` tiene lo común a todos los formularios: enviar, enseñar el error y no dejar pulsar dos veces.
@@ -126,6 +139,12 @@ React Router enseña una página u otra según la dirección, sin recargar la we
 | POST | `/api/festivales/{id}/actuaciones` | Su organizador | Añade una actuación |
 | GET | `/api/festivales/{id}/solicitudes` | Su organizador | Solicitudes recibidas, con la ficha de cada artista |
 | POST | `/api/festivales/{id}/solicitudes` | Artistas | Pide participar |
+| GET | `/api/festivales/{id}/personal` | Su organizador | Trabajadores con sus turnos |
+| POST | `/api/festivales/{id}/personal` | Su organizador | Añade a una persona por su correo |
+| DELETE | `/api/miembros/{id}` | El organizador del festival | Quita a un trabajador y sus turnos |
+| GET | `/api/turnos` | Con sesión | Mis turnos |
+| POST | `/api/turnos` | El organizador del festival | Crea un turno |
+| PUT, DELETE | `/api/turnos/{id}` | El organizador del festival | Cambia o borra un turno |
 | GET | `/api/solicitudes` | Artistas | Mis solicitudes |
 | PUT | `/api/solicitudes/{id}` | El organizador del festival | Acepta o rechaza |
 | DELETE | `/api/solicitudes/{id}` | El artista que la envió | La retira, si está pendiente |

@@ -38,3 +38,15 @@ export function listarDias(inicio: string, fin: string): string[] {
   }
   return dias;
 }
+
+// Suma o resta días: ("2026-07-10", -7) -> "2026-07-03"
+export function sumarDias(dia: string, dias: number): string {
+  const fecha = new Date(`${dia}T00:00Z`);
+  fecha.setUTCDate(fecha.getUTCDate() + dias);
+  return fecha.toISOString().slice(0, 10);
+}
+
+// ("21:30", "02:00") -> "de 21:30 a 02:00 del día siguiente"
+export function formatearHoras(inicio: string, fin: string): string {
+  return `de ${inicio} a ${fin}${fin <= inicio ? " del día siguiente" : ""}`;
+}

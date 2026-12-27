@@ -12,6 +12,7 @@ class FestivalController extends MainController {
      * /api/festivales/3/horario         GET actuaciones y conflictos
      * /api/festivales/3/actuaciones     POST añadir una actuación
      * /api/festivales/3/solicitudes     GET las recibidas, POST pedir participar
+     * /api/festivales/3/personal        GET trabajadores y turnos, POST añadir un trabajador
      */
     public function run(string $action, string $extra = ''): void {
         $metodo = $_SERVER['REQUEST_METHOD'];
@@ -47,6 +48,11 @@ class FestivalController extends MainController {
                 break;
             case 'solicitudes':
                 $metodo === 'POST' ? $this->solicitar($festival) : $this->solicitudes($festival);
+                break;
+            case 'personal':
+                $this->exigirRolEnFestival('organizador', $festival->getId());
+                $metodo === 'POST' ? $this->crearTrabajador($festival) : $this->exigirMetodo('GET');
+                $this->personal($festival);
                 break;
             default:
                 $this->noEncontrado();
@@ -187,6 +193,29 @@ class FestivalController extends MainController {
             $this->error('Ya has enviado una solicitud a este festival.', 409);
         }
         $this->json(['solicitud' => $repo->getById($id)->toArray()], 201);
+    }
+
+    /** Trabajadores del festival, cada uno con sus turnos. */
+    private function personal(Festival $festival): never {
+        $turnos = (new TurnoRepository())->getByFestival($festival->getId());
+        $this->json(['personal' => array_map(fn(array $trabajador) => [
+            ...$trabajador,
+            'turnos' => array_values(array_map(
+                fn(Turno $t) => $t->toArray(),
+                array_filter($turnos, fn(Turno $t) => $t->getMiembroId() === $trabajador['id'])
+            )),
+        ], (new MiembroRepository())->getTrabajadores($festival->getId()))]);
+    }
+
+    /** Se añade por su correo exacto: no se puede buscar ni ver la lista de cuentas. */
+    private function crearTrabajador(Festival $festival): void {
+        $usuario = (new UsuarioRepository())->getByEmail($this->texto($this->cuerpo(), 'email'));
+        if (!$usuario || !$usuario->isActivo()) {
+            $this->error('No hay ninguna cuenta con ese correo. Pídele que se registre primero.', 404);
+        }
+        if (!(new MiembroRepository())->crearTrabajador($usuario->getId(), $festival->getId())) {
+            $this->error('Esa persona ya está en el equipo del festival.', 409);
+        }
     }
 
     /** Festival con sus escenarios y el rol de quien lo pide. */
