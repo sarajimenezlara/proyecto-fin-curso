@@ -46,7 +46,7 @@ function AccesoForm({ onEntrar }: AccesoFormProps) {
       </div>
       <div className="p-5 sm:p-8">
         <h1 className="mb-6 titular text-5xl">
-          {esRegistro ? "Crea tu cuenta" : "Entra en tu cuenta"}
+          {esRegistro ? "Crea tu cuenta en Festora" : "Entra en Festora"}
         </h1>
         {/* Con key distinta, React empieza un formulario nuevo al cambiar */}
         <Formulario
@@ -68,7 +68,7 @@ function AccesoForm({ onEntrar }: AccesoFormProps) {
           />
           {esRegistro && (
             <fieldset>
-              <legend className="font-medium">¿Cómo vas a usar la plataforma?</legend>
+              <legend className="font-medium">¿Cómo vas a usar Festora?</legend>
               <label className="mt-2 flex items-center gap-2">
                 <input type="radio" name="rol" value="usuario" defaultChecked />
                 Como público, organizador o trabajador

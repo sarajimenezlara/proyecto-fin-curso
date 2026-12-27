@@ -1,8 +1,10 @@
-# Plataforma de gestión de festivales y eventos musicales
+<img src="frontend/public/favicon.svg" alt="" width="72">
 
-Proyecto de fin de curso de 2º de Desarrollo de Aplicaciones Web (DAW).
+# Festora
 
-Aplicación web para organizar festivales y conciertos. No vende entradas: ayuda a los organizadores a preparar el evento, reuniendo en un mismo sitio los artistas, los escenarios, los horarios y el personal.
+Plataforma de gestión de festivales y eventos musicales. Proyecto de fin de curso de 2º de Desarrollo de Aplicaciones Web (DAW).
+
+El nombre viene de «festival» y «aura». Es una aplicación web para organizar festivales y conciertos. No vende entradas: ayuda a los organizadores a preparar el evento, reuniendo en un mismo sitio los artistas, los escenarios, los horarios y el personal.
 
 > **Estado:** en desarrollo. De momento hay cuentas con distintos roles, festivales con sus escenarios, fichas de artistas, el horario con avisos de conflictos, las solicitudes de los artistas, los turnos del personal, los favoritos, la ruta de cada persona y las ayudas de la IA. Falta el aforo con sus estadísticas.
 

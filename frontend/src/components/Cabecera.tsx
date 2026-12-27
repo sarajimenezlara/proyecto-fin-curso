@@ -1,5 +1,6 @@
 import { Link, NavLink } from "react-router";
 import type { Usuario } from "../types/Usuario";
+import Logo from "./Logo";
 
 type CabeceraProps = { usuario: Usuario | null; onSalir: () => void };
 
@@ -23,11 +24,13 @@ function Cabecera({ usuario, onSalir }: CabeceraProps) {
 
   return (
     <header className="bg-pastel">
-      {/* En el móvil, los enlaces van debajo del nombre para que quepan */}
-      <div
-        className={`mx-auto flex max-w-5xl justify-between gap-x-6 gap-y-3 px-4 py-4 sm:flex-row sm:items-center ${usuario ? "flex-col-reverse" : "items-center"}`}
-      >
-        <nav aria-label="Principal" className="flex flex-wrap gap-x-5 gap-y-2">
+      {/* En pantallas estrechas, los enlaces bajan a otra línea (order-last) */}
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-3 md:flex-nowrap md:gap-x-8">
+        <Logo />
+        <nav
+          aria-label="Principal"
+          className="order-last flex w-full flex-wrap gap-x-5 gap-y-2 md:order-none md:w-auto md:grow"
+        >
           {enlaces.map((e) => (
             <NavLink
               key={e.ruta}
@@ -41,12 +44,13 @@ function Cabecera({ usuario, onSalir }: CabeceraProps) {
           ))}
         </nav>
         {usuario ? (
-          <div className="flex items-center justify-between gap-4">
-            <span>{usuario.nombre}</span>
+          <div className="flex min-w-0 flex-1 items-center justify-end gap-3 md:flex-none">
+            {/* Si el nombre no cabe, se corta con puntos suspensivos */}
+            <span className="truncate md:max-w-48">{usuario.nombre}</span>
             <button
               type="button"
               onClick={onSalir}
-              className="rounded-sm border border-tinta px-3 py-1 font-medium hover:bg-white/60"
+              className="shrink-0 rounded-sm border border-tinta px-3 py-1 font-medium hover:bg-white/60"
             >
               Salir
             </button>
@@ -54,7 +58,7 @@ function Cabecera({ usuario, onSalir }: CabeceraProps) {
         ) : (
           <Link
             to="/entrar"
-            className="rounded-sm border border-tinta px-3 py-1 font-medium hover:bg-white/60"
+            className="shrink-0 rounded-sm border border-tinta px-3 py-1 font-medium hover:bg-white/60"
           >
             Entrar
           </Link>
