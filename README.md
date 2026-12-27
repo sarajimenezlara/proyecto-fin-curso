@@ -4,7 +4,7 @@ Proyecto de fin de curso de 2º de Desarrollo de Aplicaciones Web (DAW).
 
 Aplicación web para organizar festivales y conciertos. No vende entradas: ayuda a los organizadores a preparar el evento, reuniendo en un mismo sitio los artistas, los escenarios, los horarios y el personal.
 
-> **Estado:** en desarrollo. De momento están el diseño y la base de datos.
+> **Estado:** en desarrollo. De momento están el diseño, la base de datos y el entorno.
 
 ## Qué va a tener
 
@@ -17,13 +17,37 @@ Aplicación web para organizar festivales y conciertos. No vende entradas: ayuda
 ## Tecnologías
 
 - **Servidor:** PHP, sin framework
-- **Interfaz:** React
+- **Interfaz:** React, TypeScript, Vite y Tailwind
 - **Base de datos:** MariaDB
 - **Entorno:** Docker
+
+## Cómo arrancarlo
+
+Hace falta tener Docker.
+
+```bash
+cp .env.example .env      # y cambia las contraseñas
+docker compose up -d
+```
+
+La primera vez tarda un poco, porque descarga las imágenes, crea la base de datos y carga los datos de prueba.
+
+| Qué | Dónde |
+|---|---|
+| Web | http://localhost:5173 |
+| API | http://localhost:8080/api/estado |
+| MariaDB | `localhost:3307` |
+
+Para pararlo: `docker compose down`. Los datos se conservan.
 
 ## Estructura
 
 ```
+backend/         API en PHP
+  public/        lo único que se ve desde la web (index.php)
+  controllers/   reciben la petición y responden en JSON
+frontend/        aplicación en React
+  src/services/  llamadas a la API
 docs/diagrama/   diagrama entidad-relación
 sql/             creación de la base de datos y datos de prueba
 ```
@@ -32,12 +56,7 @@ sql/             creación de la base de datos y datos de prueba
 
 ![Diagrama entidad-relación](docs/diagrama/diagrama-er.png)
 
-Para crearla y cargar los datos de prueba, con un usuario de MariaDB que pueda crear bases de datos:
-
-```bash
-mariadb -u TU_USUARIO -p < sql/01_esquema.sql
-mariadb -u TU_USUARIO -p < sql/02_datos_prueba.sql
-```
+Docker la crea sola la primera vez con los archivos de `sql/`.
 
 Las cuentas de prueba son inventadas y usan la contraseña `prueba1234`. Son solo para desarrollo.
 

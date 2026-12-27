@@ -1,0 +1,4 @@
+# Todas las peticiones que no son un archivo van a index.php
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L]
