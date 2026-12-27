@@ -49,6 +49,10 @@ try {
             require_once __DIR__ . '/../controllers/actuacionController.php';
             $controller = new ActuacionController();
             break;
+        case 'solicitudes':
+            require_once __DIR__ . '/../controllers/solicitudController.php';
+            $controller = new SolicitudController();
+            break;
         case 'artistas':
             require_once __DIR__ . '/../controllers/artistaController.php';
             $controller = new ArtistaController();

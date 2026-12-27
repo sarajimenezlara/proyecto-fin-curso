@@ -9,14 +9,16 @@ class MiembroRepository {
         $this->db = (new db())->connect();
     }
 
-    /** Festivales en los que participa un usuario y con qué rol. */
+    /** Festivales en los que participa un usuario y con qué rol. Si los organiza, también cuántas solicitudes le esperan. */
     public function getParticipaciones(int $usuarioId): array {
         $stmt = $this->db->prepare(
-            'SELECT f.id AS festival_id, f.nombre AS festival, f.estado, m.rol
+            "SELECT f.id AS festival_id, f.nombre AS festival, f.estado, m.rol,
+                (SELECT COUNT(*) FROM solicitud s
+                 WHERE s.festival_id = f.id AND s.estado = 'pendiente' AND m.rol = 'organizador') AS solicitudes_pendientes
              FROM miembro_festival m
              JOIN festival f ON f.id = m.festival_id
              WHERE m.usuario_id = ?
-             ORDER BY f.fecha_inicio DESC'
+             ORDER BY f.fecha_inicio DESC"
         );
         $stmt->bind_param('i', $usuarioId);
         $stmt->execute();

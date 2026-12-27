@@ -19,6 +19,13 @@ export function formatearDia(dia: string): string {
   return formatoDia.format(new Date(`${dia}T00:00`));
 }
 
+const formatoDiaLargo = new Intl.DateTimeFormat("es-ES", { dateStyle: "long" });
+
+// "2026-07-10" -> "10 de julio de 2026"
+export function formatearDiaLargo(dia: string): string {
+  return formatoDiaLargo.format(new Date(`${dia}T00:00`));
+}
+
 // Todos los días del festival, del primero al último
 export function listarDias(inicio: string, fin: string): string[] {
   const dias: string[] = [];

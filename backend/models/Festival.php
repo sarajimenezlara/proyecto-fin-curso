@@ -14,6 +14,8 @@ class Festival {
     public function getId(): int { return $this->id; }
     public function getFechaInicio(): string { return $this->fechaInicio; }
     public function getFechaFin(): string { return $this->fechaFin; }
+    /** Las fechas van como texto 2027-01-06, así que se pueden comparar directamente. */
+    public function haTerminado(): bool { return $this->fechaFin < date('Y-m-d'); }
     public function isPublicado(): bool { return $this->estado === 'publicado'; }
 
     public function toArray(): array {
@@ -26,6 +28,7 @@ class Festival {
             'fecha_inicio' => $this->fechaInicio,
             'fecha_fin' => $this->fechaFin,
             'estado' => $this->estado,
+            'terminado' => $this->haTerminado(),
         ];
     }
 }

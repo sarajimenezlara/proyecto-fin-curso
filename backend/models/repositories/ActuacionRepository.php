@@ -58,6 +58,14 @@ class ActuacionRepository {
         return array_map($this->mapRow(...), $stmt->get_result()->fetch_all(MYSQLI_ASSOC));
     }
 
+    /** Dónde y cuándo toca un artista, solo en festivales publicados. @return Actuacion[] */
+    public function getPublicadasByArtista(int $artistaId): array {
+        $stmt = $this->db->prepare(self::SELECT . " WHERE a.artista_id = ? AND f.estado = 'publicado' ORDER BY a.inicio");
+        $stmt->bind_param('i', $artistaId);
+        $stmt->execute();
+        return array_map($this->mapRow(...), $stmt->get_result()->fetch_all(MYSQLI_ASSOC));
+    }
+
     public function getById(int $id): ?Actuacion {
         $stmt = $this->db->prepare(self::SELECT . ' WHERE a.id = ?');
         $stmt->bind_param('i', $id);

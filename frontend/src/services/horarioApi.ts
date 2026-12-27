@@ -1,4 +1,9 @@
-import type { Actuacion, DatosActuacion, Horario } from "../types/Horario";
+import type {
+  Actuacion,
+  DatosActuacion,
+  Horario,
+  MiActuacion,
+} from "../types/Horario";
 import { enviar, pedir } from "./api";
 
 export function getHorario(
@@ -23,6 +28,14 @@ export async function guardarActuacion(
         )
       : await enviar<{ actuacion: Actuacion }>("PUT", `actuaciones/${id}`, datos);
   return respuesta.actuacion;
+}
+
+// Las del artista que ha iniciado sesión, en festivales publicados
+export async function getMisActuaciones(
+  signal: AbortSignal,
+): Promise<MiActuacion[]> {
+  return (await pedir<{ actuaciones: MiActuacion[] }>("actuaciones", { signal }))
+    .actuaciones;
 }
 
 export async function borrarActuacion(id: number): Promise<void> {

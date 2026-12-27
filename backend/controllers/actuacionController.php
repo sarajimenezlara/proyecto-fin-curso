@@ -1,10 +1,16 @@
 <?php
 require_once __DIR__ . '/mainController.php';
 
-/** Cambiar y borrar actuaciones. Se crean en /api/festivales/{id}/actuaciones */
+/** Actuaciones. Se crean en /api/festivales/{id}/actuaciones */
 class ActuacionController extends MainController {
-    /** /api/actuaciones/7   PUT cambiar, DELETE borrar */
+    /**
+     * /api/actuaciones      GET las mías (artista)
+     * /api/actuaciones/7    PUT cambiar, DELETE borrar (organizador)
+     */
     public function run(string $action): void {
+        if ($action === '') {
+            $this->mias();
+        }
         if (!ctype_digit($action)) {
             $this->noEncontrado();
         }
@@ -24,5 +30,18 @@ class ActuacionController extends MainController {
         $festival = (new FestivalRepository())->getById($actuacion->getFestivalId());
         $repo->actualizar($actuacion->getId(), $this->datosActuacion($festival));
         $this->json(['actuacion' => $repo->getById($actuacion->getId())->toArray()]);
+    }
+
+    private function mias(): never {
+        $this->exigirMetodo('GET');
+        $actuaciones = (new ActuacionRepository())->getPublicadasByArtista($this->exigirArtista()->getId());
+        $this->json(['actuaciones' => array_map(fn(Actuacion $a) => [
+            ...$a->toArray(),
+            // El día real: a la 01:00 el artista tiene que saber que ya es el día siguiente
+            'fecha' => substr($a->getInicio(), 0, 10),
+            'escenario' => $a->getEscenario(),
+            'festival_id' => $a->getFestivalId(),
+            'festival' => $a->getFestival(),
+        ], $actuaciones)]);
     }
 }

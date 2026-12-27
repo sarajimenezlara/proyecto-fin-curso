@@ -4,7 +4,7 @@ Proyecto de fin de curso de 2º de Desarrollo de Aplicaciones Web (DAW).
 
 Aplicación web para organizar festivales y conciertos. No vende entradas: ayuda a los organizadores a preparar el evento, reuniendo en un mismo sitio los artistas, los escenarios, los horarios y el personal.
 
-> **Estado:** en desarrollo. De momento hay cuentas con distintos roles, festivales con sus escenarios, fichas de artistas y el horario con avisos de conflictos. Faltan las solicitudes, los turnos, los favoritos, el aforo y la IA.
+> **Estado:** en desarrollo. De momento hay cuentas con distintos roles, festivales con sus escenarios, fichas de artistas, el horario con avisos de conflictos y las solicitudes de los artistas. Faltan los turnos, los favoritos, el aforo y la IA.
 
 ## Qué va a tener
 
@@ -62,7 +62,11 @@ La explicación del código y las rutas de la API están en [docs/codigo.md](doc
 
 ![Diagrama entidad-relación](docs/diagrama/diagrama-er.png)
 
-Docker la crea sola la primera vez con los archivos de `sql/`.
+Docker la crea sola la primera vez con los archivos de `sql/`:
+
+- `01_esquema.sql`: las tablas.
+- `02_datos_prueba.sql`: cuentas y festivales inventados.
+- `03_ejemplo_real.sql`: dos festivales reales de 2027, [Actual](https://actualfestival.com/programa/) y SanSan, para ver la web con datos de verdad. El archivo indica qué datos son oficiales y cuáles aproximados. Este proyecto no tiene relación con ellos.
 
 Las cuentas de prueba son inventadas y usan la contraseña `prueba1234`. Son solo para desarrollo.
 

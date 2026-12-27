@@ -22,9 +22,12 @@ class FestivalRepository {
         );
     }
 
-    /** Los que ve cualquiera, del más reciente al más antiguo. @return Festival[] */
+    /** Los que ve cualquiera: primero los próximos y luego los que ya han pasado. @return Festival[] */
     public function getPublicados(): array {
-        $result = $this->db->query("SELECT * FROM festival WHERE estado = 'publicado' ORDER BY fecha_inicio DESC");
+        $result = $this->db->query(
+            "SELECT * FROM festival WHERE estado = 'publicado'
+             ORDER BY fecha_fin < CURDATE(), ABS(DATEDIFF(fecha_inicio, CURDATE()))"
+        );
         return array_map($this->mapRow(...), $result->fetch_all(MYSQLI_ASSOC));
     }
 

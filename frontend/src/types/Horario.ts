@@ -18,4 +18,12 @@ export type Conflicto = {
 // Los conflictos llegan vacíos si no organizas el festival
 export type Horario = { actuaciones: Actuacion[]; conflictos: Conflicto[] };
 
+// Como la ve el artista en «Mis actuaciones»
+export type MiActuacion = Actuacion & {
+  fecha: string; // día real; no coincide con dia si toca de madrugada
+  escenario: string;
+  festival_id: number;
+  festival: string;
+};
+
 export type DatosActuacion = Omit<Actuacion, "id" | "artista">;

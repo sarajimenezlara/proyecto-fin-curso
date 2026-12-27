@@ -5,6 +5,7 @@ require_once __DIR__ . '/../models/repositories/FestivalRepository.php';
 require_once __DIR__ . '/../models/repositories/EscenarioRepository.php';
 require_once __DIR__ . '/../models/repositories/ArtistaRepository.php';
 require_once __DIR__ . '/../models/repositories/ActuacionRepository.php';
+require_once __DIR__ . '/../models/repositories/SolicitudRepository.php';
 
 /**
  * Controlador base. Los demás heredan de él para responder siempre igual
@@ -105,6 +106,18 @@ class MainController {
     protected function esOrganizador(Usuario $usuario): bool {
         $participaciones = (new MiembroRepository())->getParticipaciones($usuario->getId());
         return in_array('organizador', array_column($participaciones, 'rol'), true);
+    }
+
+    /** Ficha de artista de quien ha iniciado sesión, o 403 si su cuenta no es de artista. */
+    protected function exigirArtista(): Artista {
+        return (new ArtistaRepository())->getByUsuario($this->exigirLogin()->getId())
+            ?? $this->error('Necesitas una cuenta de artista.', 403);
+    }
+
+    /** Si un artista ya está en el horario de un festival. */
+    protected function actuaEn(int $artistaId, int $festivalId): bool {
+        $actuaciones = (new ActuacionRepository())->getByFestival($festivalId);
+        return in_array($artistaId, array_map(fn(Actuacion $a) => $a->getArtistaId(), $actuaciones), true);
     }
 
     /** Texto obligatorio con un máximo de caracteres, o error 422. */

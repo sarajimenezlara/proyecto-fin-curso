@@ -8,6 +8,7 @@ export type Participacion = {
   festival: string;
   estado: EstadoFestival;
   rol: RolFestival;
+  solicitudes_pendientes: number; // siempre 0 si no lo organiza
 };
 
 export type Cuenta = {

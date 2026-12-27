@@ -5,13 +5,15 @@ type CabeceraProps = { usuario: Usuario | null; onSalir: () => void };
 
 function Cabecera({ usuario, onSalir }: CabeceraProps) {
   const esAdmin = usuario?.rol === "admin";
+  const esArtista = usuario?.rol === "artista";
   const organiza = usuario?.participaciones.some((p) => p.rol === "organizador");
 
   // Cada persona ve solo los enlaces que le sirven
   const enlaces = [
     { ruta: "/", texto: "Festivales", visible: true },
     { ruta: "/artistas", texto: "Artistas", visible: esAdmin || organiza },
-    { ruta: "/mi-ficha", texto: "Mi ficha", visible: usuario?.rol === "artista" },
+    { ruta: "/mis-actuaciones", texto: "Mis actuaciones", visible: esArtista },
+    { ruta: "/mi-ficha", texto: "Mi ficha", visible: esArtista },
     { ruta: "/cuentas", texto: "Cuentas", visible: esAdmin },
   ].filter((e) => e.visible);
 

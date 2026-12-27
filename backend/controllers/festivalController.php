@@ -11,6 +11,7 @@ class FestivalController extends MainController {
      * /api/festivales/3/escenarios      POST añadir un escenario
      * /api/festivales/3/horario         GET actuaciones y conflictos
      * /api/festivales/3/actuaciones     POST añadir una actuación
+     * /api/festivales/3/solicitudes     GET las recibidas, POST pedir participar
      */
     public function run(string $action, string $extra = ''): void {
         $metodo = $_SERVER['REQUEST_METHOD'];
@@ -43,6 +44,9 @@ class FestivalController extends MainController {
                 break;
             case 'actuaciones':
                 $this->crearActuacion($festival);
+                break;
+            case 'solicitudes':
+                $metodo === 'POST' ? $this->solicitar($festival) : $this->solicitudes($festival);
                 break;
             default:
                 $this->noEncontrado();
@@ -152,6 +156,37 @@ class FestivalController extends MainController {
             $this->error('Ya hay un escenario con ese nombre.', 409);
         }
         $this->json(['escenario' => $repo->getById($id)->toArray()], 201);
+    }
+
+    /** Las que ha recibido, con la ficha de cada artista para poder decidir. */
+    private function solicitudes(Festival $festival): never {
+        $this->exigirMetodo('GET');
+        $this->exigirRolEnFestival('organizador', $festival->getId());
+        $repo = new ArtistaRepository();
+        $this->json(['solicitudes' => array_map(fn(Solicitud $s) => [
+            ...$s->toArray(),
+            'artista' => $repo->getById($s->getArtistaId())->toArray(),
+            'en_horario' => $this->actuaEn($s->getArtistaId(), $festival->getId()),
+        ], (new SolicitudRepository())->getByFestival($festival->getId()))]);
+    }
+
+    /** Un artista pide participar en un festival publicado que no haya terminado. */
+    private function solicitar(Festival $festival): never {
+        $artista = $this->exigirArtista();
+        $this->rolSiPuedeVerlo($festival, $this->usuarioActual());
+        if (!$festival->isPublicado() || $festival->haTerminado()) {
+            $this->error('Este festival ya no admite solicitudes.', 409);
+        }
+        if ($this->actuaEn($artista->getId(), $festival->getId())) {
+            $this->error('Ya estás en el horario de este festival.', 409);
+        }
+        $mensaje = $this->textoLargo($this->cuerpo(), 'mensaje', 'La presentación');
+        $repo = new SolicitudRepository();
+        $id = $repo->crear($artista->getId(), $festival->getId(), $mensaje);
+        if ($id === null) {
+            $this->error('Ya has enviado una solicitud a este festival.', 409);
+        }
+        $this->json(['solicitud' => $repo->getById($id)->toArray()], 201);
     }
 
     /** Festival con sus escenarios y el rol de quien lo pide. */

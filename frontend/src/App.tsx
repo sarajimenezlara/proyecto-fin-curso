@@ -9,6 +9,7 @@ import FestivalNuevoPage from "./pages/FestivalNuevoPage";
 import FestivalPage from "./pages/FestivalPage";
 import InicioPage from "./pages/InicioPage";
 import MiFichaPage from "./pages/MiFichaPage";
+import MisActuacionesPage from "./pages/MisActuacionesPage";
 import { mensajeDeError } from "./services/api";
 import { getYo, logout } from "./services/authApi";
 import type { Usuario } from "./types/Usuario";
@@ -91,6 +92,10 @@ function App() {
               }
             />
             <Route path="/artistas" element={usuario ? <ArtistasPage /> : entrar} />
+            <Route
+              path="/mis-actuaciones"
+              element={usuario ? <MisActuacionesPage /> : entrar}
+            />
             <Route path="/mi-ficha" element={usuario ? <MiFichaPage /> : entrar} />
             <Route
               path="/cuentas"

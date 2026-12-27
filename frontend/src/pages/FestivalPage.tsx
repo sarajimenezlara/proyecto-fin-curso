@@ -3,8 +3,10 @@ import { useNavigate, useParams } from "react-router";
 import Boton from "../components/Boton";
 import FestivalForm from "../components/FestivalForm";
 import MensajeError from "../components/MensajeError";
+import PedirParticipar from "../components/PedirParticipar";
 import SeccionEscenarios from "../components/SeccionEscenarios";
 import SeccionHorario from "../components/SeccionHorario";
+import SeccionSolicitudes from "../components/SeccionSolicitudes";
 import { mensajeDeError } from "../services/api";
 import {
   actualizarFestival,
@@ -47,6 +49,7 @@ function FestivalPage({ usuario, onCambio }: FestivalPageProps) {
 
   const esOrganizador = festival.mi_rol === "organizador";
   const publicado = festival.estado === "publicado";
+  const admiteSolicitudes = publicado && !festival.terminado;
   // El administrador puede retirar un festival publicado, pero no cambiarlo
   const puedeRetirar = publicado && (esOrganizador || usuario?.rol === "admin");
 
@@ -143,6 +146,12 @@ function FestivalPage({ usuario, onCambio }: FestivalPageProps) {
         <MensajeError texto={error} />
       </div>
 
+      {usuario?.rol === "artista" && admiteSolicitudes && (
+        <PedirParticipar festivalId={festival.id} />
+      )}
+      {esOrganizador && (
+        <SeccionSolicitudes festivalId={festival.id} onCambio={onCambio} />
+      )}
       <SeccionHorario festival={festival} puedeEditar={esOrganizador} />
 
       <SeccionEscenarios

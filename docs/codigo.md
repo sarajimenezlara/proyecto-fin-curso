@@ -73,6 +73,20 @@ Dos actuaciones se solapan si **cada una empieza antes de que acabe la otra**. C
 
 **Quién ve los avisos.** El organizador del festival y el administrador. A los demás, la API les envía la lista vacía. Tampoco se avisa de choques con el borrador de otro organizador, para no descubrirlo.
 
+## Solicitudes de participación
+
+1. Un artista con cuenta abre un festival **publicado que no haya terminado** y pide participar, con un mensaje si quiere.
+2. El organizador ve la solicitud junto con la ficha del artista, y la acepta o la rechaza. En «Tus festivales» le sale cuántas tiene por revisar.
+3. El artista ve la respuesta en «Mis actuaciones», y también dónde y cuándo toca.
+
+Reglas:
+
+- Solo se puede enviar **una por festival**. Lo asegura la base de datos con `UNIQUE (artista_id, festival_id)`, y PHP convierte ese error en un mensaje claro.
+- El artista puede retirarla mientras esté pendiente. Se comprueba en el mismo `DELETE`, por si el organizador responde en ese momento.
+- El organizador puede cambiar de opinión, pero no rechazar a quien ya está en el horario: antes tiene que quitar sus actuaciones.
+- Aceptar no pone la actuación en el horario, porque falta decidir el escenario y la hora. Lo recuerda un aviso.
+- El artista solo ve sus actuaciones de festivales publicados. Si toca de madrugada, ve la **fecha real**, para que no se presente el día anterior.
+
 ## Páginas de React
 
 React Router enseña una página u otra según la dirección, sin recargar la web. Las rutas están en `App.tsx`:
@@ -84,6 +98,7 @@ React Router enseña una página u otra según la dirección, sin recargar la we
 | `/festivales/nuevo` | Crear un festival | Con sesión |
 | `/festivales/3` | Ficha y horario del festival; con más botones si lo organizas | Todos, si está publicado |
 | `/artistas` | Fichas de artistas | Organizadores y admin |
+| `/mis-actuaciones` | Dónde y cuándo toco, y mis solicitudes | Artistas |
 | `/mi-ficha` | Mi ficha de artista | Artistas |
 | `/cuentas` | Bloquear cuentas | Admin |
 
@@ -109,6 +124,12 @@ React Router enseña una página u otra según la dirección, sin recargar la we
 | POST | `/api/festivales/{id}/escenarios` | Su organizador | Añade un escenario |
 | GET | `/api/festivales/{id}/horario` | Quien puede ver el festival | Actuaciones, y los conflictos si lo organizas o eres admin |
 | POST | `/api/festivales/{id}/actuaciones` | Su organizador | Añade una actuación |
+| GET | `/api/festivales/{id}/solicitudes` | Su organizador | Solicitudes recibidas, con la ficha de cada artista |
+| POST | `/api/festivales/{id}/solicitudes` | Artistas | Pide participar |
+| GET | `/api/solicitudes` | Artistas | Mis solicitudes |
+| PUT | `/api/solicitudes/{id}` | El organizador del festival | Acepta o rechaza |
+| DELETE | `/api/solicitudes/{id}` | El artista que la envió | La retira, si está pendiente |
+| GET | `/api/actuaciones` | Artistas | Mis actuaciones en festivales publicados |
 | PUT, DELETE | `/api/actuaciones/{id}` | El organizador del festival | Cambia o borra una actuación |
 | PUT, DELETE | `/api/escenarios/{id}` | El organizador del festival | Cambia o borra un escenario |
 | GET, POST | `/api/artistas` | Organizadores y admin | Lista de artistas, o añade uno sin cuenta |
