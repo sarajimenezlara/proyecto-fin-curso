@@ -170,6 +170,13 @@ El **plan B** funciona igual, con dos casos:
 
 Las actuaciones que se mueven conservan su id, así que siguen en la ruta de quien las tenía guardadas.
 
+### Recomendaciones y «Montar mi ruta»
+
+Están en `RecomendadorIA.php`. En los dos casos **PHP filtra primero y la IA elige después**:
+
+- **Recomendar artistas.** PHP quita a los que ya tocan en el festival y a los que el organizador ha rechazado. La IA elige hasta cinco del resto y dice por qué encajan. Si se inventa uno, se descarta.
+- **Montar mi ruta.** La persona cuenta qué le gusta y, si quiere, a qué hora llega y se va. Las horas las comprueba PHP; la IA solo ve las actuaciones posibles y las ordena según los gustos. Si dos coinciden, se queda la preferida. Lo que ya estaba en la ruta se respeta.
+
 ## Páginas de React
 
 React Router enseña una página u otra según la dirección, sin recargar la web. Las rutas están en `App.tsx`:
@@ -229,6 +236,8 @@ React Router enseña una página u otra según la dirección, sin recargar la we
 | POST | `/api/ia/descripcion` | Con sesión; la de un artista, solo artistas, organizadores y admin | Propone una descripción |
 | POST | `/api/ia/horario` | El organizador del festival | Propone dónde y cuándo tocan los artistas elegidos |
 | POST | `/api/ia/plan-b` | El organizador del festival | Propone cómo reorganizar el horario tras un imprevisto |
+| POST | `/api/ia/artistas` | El organizador del festival | Recomienda artistas de la web |
+| POST | `/api/ia/ruta` | Con sesión | Sugiere qué ver en un festival publicado |
 | GET, POST | `/api/artistas` | Organizadores y admin | Lista de artistas, o añade uno sin cuenta |
 | GET | `/api/artistas/generos` | Con sesión | Géneros musicales |
 | GET | `/api/artistas/mia` | Artistas | Mi ficha |
@@ -238,6 +247,7 @@ React Router enseña una página u otra según la dirección, sin recargar la we
 
 - **Los conflictos los busca PHP,** no la base de datos ni la IA. La base de datos los permite para poder avisar, y la IA solo hace propuestas, que se comprueban con el mismo detector.
 - **No se pueden cambiar las fechas** de un festival si alguna actuación quedaría fuera: habría actuaciones que no se ven en ningún día.
+- **La IA no calcula ni guarda.** Elige entre opciones, y lo exacto (horas, choques, permisos) lo hace PHP. Si falla, todo se puede hacer a mano.
 - **Sin framework:** el código es más largo, pero se ve y se puede explicar cada paso.
 - **Al registrarse como artista** se crea también su ficha, dentro de una transacción: o se guardan las dos cosas o ninguna.
 - **Nadie puede registrarse como administrador:** PHP rechaza ese valor aunque se envíe a mano.

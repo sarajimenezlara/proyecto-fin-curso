@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import Boton from "../components/Boton";
 import MensajeError from "../components/MensajeError";
+import MontarRuta from "../components/MontarRuta";
 import { mensajeDeError } from "../services/api";
 import { getMiRuta, quitarFavorita } from "../services/favoritosApi";
 import type { ActuacionDeRuta } from "../types/Horario";
@@ -25,12 +26,16 @@ function MiRutaPage() {
     return () => controller.abort();
   }, []);
 
+  async function recargar(): Promise<void> {
+    setRuta(await getMiRuta());
+  }
+
   async function quitar(id: number): Promise<void> {
     setError("");
     try {
       await quitarFavorita(id);
       // Se vuelve a pedir porque quizá otra ya no coincide con ninguna
-      setRuta(await getMiRuta());
+      await recargar();
     } catch (e) {
       setError(mensajeDeError(e));
     }
@@ -92,6 +97,7 @@ function MiRutaPage() {
         </p>
       )}
       <ul className="mt-6 space-y-3">{proximas.map(pintarActuacion)}</ul>
+      <MontarRuta onGuardada={recargar} />
       {terminadas.length > 0 && (
         <details className="mt-6">
           <summary className="cursor-pointer text-orange-800 underline">

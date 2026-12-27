@@ -13,8 +13,6 @@ class HorarioIA {
     private const INTENTOS = 2;
     /** Un sustituto toca como mucho media hora antes o después de lo previsto. */
     public const MARGEN_SUSTITUTO = 30;
-    private const TEXTO = ['type' => 'string'];
-    private const NUMERO = ['type' => 'integer'];
 
     /** @param Escenario[] $escenarios */
     public function __construct(
@@ -56,7 +54,7 @@ Datos: ' . $this->json([
             ], $artistas),
             'indicaciones' => $indicaciones,
         ]);
-        $campos = ['artista_id' => self::NUMERO, 'escenario_id' => self::NUMERO, 'dia' => self::TEXTO, 'no_antes_de' => self::TEXTO];
+        $campos = ['artista_id' => ConversacionIA::NUMERO, 'escenario_id' => ConversacionIA::NUMERO, 'dia' => ConversacionIA::TEXTO, 'no_antes_de' => ConversacionIA::TEXTO];
 
         return $this->preguntar($pregunta, $campos, function (array $lista, PropuestaHorario $propuesta, Planificador $plan) use ($porId, $minutos) {
             $ultimaHora = []; // cuándo acaba la última puesta en cada escenario y día
@@ -122,7 +120,7 @@ Datos: " . $this->json([
             ], $afectadas),
             'indicaciones' => $indicaciones,
         ]);
-        $campos = ['actuacion_id' => self::NUMERO, 'escenario_id' => self::NUMERO, 'dia' => self::TEXTO];
+        $campos = ['actuacion_id' => ConversacionIA::NUMERO, 'escenario_id' => ConversacionIA::NUMERO, 'dia' => ConversacionIA::TEXTO];
 
         return $this->preguntar($pregunta, $campos, function (array $lista, PropuestaHorario $propuesta, Planificador $plan) use ($porId) {
             foreach ($lista as $dato) {
@@ -180,7 +178,7 @@ Datos: " . $this->json([
             ], array_values($candidatos)),
             'indicaciones' => $indicaciones,
         ]);
-        $campos = ['actuacion_id' => self::NUMERO, 'artista_id' => self::NUMERO];
+        $campos = ['actuacion_id' => ConversacionIA::NUMERO, 'artista_id' => ConversacionIA::NUMERO];
 
         return $this->preguntar($pregunta, $campos, function (array $lista, PropuestaHorario $propuesta, Planificador $plan) use ($porId, $candidatos) {
             foreach ($porId as $hueco) {
@@ -228,10 +226,7 @@ Datos: " . $this->json([
         $mejor = null;
         for ($intento = 1; $intento <= self::INTENTOS; $intento++) {
             try {
-                $respuesta = $this->ia->preguntar($pregunta, [
-                    'actuaciones' => ['type' => 'array', 'items' => ConversacionIA::objeto($campos)],
-                    'explicacion' => self::TEXTO,
-                ]);
+                [$lista, $explicacion] = $this->ia->preguntarLista($pregunta, 'actuaciones', $campos);
             } catch (IAException $e) {
                 if ($mejor) {
                     return $mejor; // Ya hay una propuesta: es mejor que un error
@@ -239,9 +234,9 @@ Datos: " . $this->json([
                 throw $e;
             }
             $propuesta = new PropuestaHorario();
-            $propuesta->explicacion = is_string($respuesta['explicacion']) ? mb_substr(trim($respuesta['explicacion']), 0, 600) : '';
+            $propuesta->explicacion = $explicacion;
             // Cada intento empieza con el horario como estaba
-            $interpretar($this->limpiar($respuesta['actuaciones'], $campos), $propuesta, clone $this->planificador);
+            $interpretar($lista, $propuesta, clone $this->planificador);
             if (!$mejor || count($propuesta->fallos) < count($mejor->fallos)) {
                 $mejor = $propuesta;
             }
@@ -252,19 +247,6 @@ Datos: " . $this->json([
                 . "\nCorrígelos y devuelve otra vez la lista completa.";
         }
         return $mejor;
-    }
-
-    /** Quita lo que no tenga la forma pedida: no todas las IA la respetan. */
-    private function limpiar(mixed $lista, array $campos): array {
-        return array_values(array_filter(is_array($lista) ? $lista : [], function (mixed $dato) use ($campos): bool {
-            foreach ($campos as $campo => $tipo) {
-                $valor = is_array($dato) ? ($dato[$campo] ?? null) : null;
-                if ($tipo === self::NUMERO ? !is_int($valor) : !is_string($valor)) {
-                    return false;
-                }
-            }
-            return true;
-        }));
     }
 
     private function existe(int $escenarioId, string $dia): bool {

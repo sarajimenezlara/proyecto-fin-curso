@@ -4,7 +4,7 @@ Proyecto de fin de curso de 2º de Desarrollo de Aplicaciones Web (DAW).
 
 Aplicación web para organizar festivales y conciertos. No vende entradas: ayuda a los organizadores a preparar el evento, reuniendo en un mismo sitio los artistas, los escenarios, los horarios y el personal.
 
-> **Estado:** en desarrollo. De momento hay cuentas con distintos roles, festivales con sus escenarios, fichas de artistas, el horario con avisos de conflictos, las solicitudes de los artistas, los turnos del personal, los favoritos y la IA que escribe descripciones, propone horarios y busca un plan B. Faltan el resto de la IA y el aforo.
+> **Estado:** en desarrollo. De momento hay cuentas con distintos roles, festivales con sus escenarios, fichas de artistas, el horario con avisos de conflictos, las solicitudes de los artistas, los turnos del personal, los favoritos y las ayudas de la IA. Falta el aforo con sus estadísticas.
 
 ## Qué va a tener
 
@@ -12,7 +12,7 @@ Aplicación web para organizar festivales y conciertos. No vende entradas: ayuda
 - Horario visual por escenarios, con avisos cuando dos actuaciones chocan.
 - Solicitudes de participación, turnos de trabajo y favoritos.
 - Registro de aforo y estadísticas de asistencia.
-- Inteligencia artificial para proponer horarios, escribir descripciones y recomendar artistas.
+- Inteligencia artificial para proponer horarios, buscar un plan B, recomendar artistas, escribir descripciones y sugerir a cada persona qué ver.
 
 ## Tecnologías
 

@@ -11,17 +11,14 @@ class UsoIARepository {
 
     /** Apunta un uso más y devuelve cuántos lleva hoy. */
     public function sumar(int $usuarioId): int {
-        // Sumar en la propia consulta evita perder usos si llegan dos peticiones a la vez
+        // Suma y devuelve el resultado en la misma consulta: si llegan varias
+        // peticiones a la vez, cada una recibe su propio número
         $stmt = $this->db->prepare(
             'INSERT INTO uso_ia (usuario_id, dia, usos) VALUES (?, CURDATE(), 1)
-             ON DUPLICATE KEY UPDATE usos = usos + 1'
+             ON DUPLICATE KEY UPDATE usos = LAST_INSERT_ID(usos + 1)'
         );
         $stmt->bind_param('i', $usuarioId);
         $stmt->execute();
-
-        $stmt = $this->db->prepare('SELECT usos FROM uso_ia WHERE usuario_id = ? AND dia = CURDATE()');
-        $stmt->bind_param('i', $usuarioId);
-        $stmt->execute();
-        return $stmt->get_result()->fetch_assoc()['usos'];
+        return (int)$this->db->insert_id ?: 1; // 0 si es el primero del día
     }
 }

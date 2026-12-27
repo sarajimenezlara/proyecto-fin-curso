@@ -11,6 +11,8 @@ class IAException extends RuntimeException {}
  */
 class ConversacionIA {
     private const SEGUNDOS_MAXIMOS = 40;
+    public const TEXTO = ['type' => 'string'];
+    public const NUMERO = ['type' => 'integer'];
 
     /** Lo que se ha dicho hasta ahora. Así se le puede pedir que corrija su respuesta. */
     private array $mensajes;
@@ -36,7 +38,7 @@ class ConversacionIA {
 
     /**
      * Hace una pregunta y devuelve la respuesta.
-     * @param array $campos los que tiene que llevar, como ['texto' => ['type' => 'string']]
+     * @param array $campos los que tiene que llevar, como ['texto' => self::TEXTO]
      */
     public function preguntar(string $pregunta, array $campos): array {
         $this->mensajes[] = ['role' => 'user', 'content' => $pregunta];
@@ -49,6 +51,32 @@ class ConversacionIA {
             throw new IAException('La IA ha dado una respuesta que no se entiende. Inténtalo otra vez.');
         }
         return $respuesta;
+    }
+
+    /**
+     * Pide una lista de elementos con esos campos (TEXTO o NUMERO) y una explicación.
+     * @return array [lista, explicación]
+     */
+    public function preguntarLista(string $pregunta, string $nombre, array $campos): array {
+        $respuesta = $this->preguntar($pregunta, [
+            $nombre => ['type' => 'array', 'items' => self::objeto($campos)],
+            'explicacion' => self::TEXTO,
+        ]);
+        $explicacion = is_string($respuesta['explicacion']) ? mb_substr(trim($respuesta['explicacion']), 0, 600) : '';
+        return [$this->limpiar($respuesta[$nombre], $campos), $explicacion];
+    }
+
+    /** Quita lo que no tenga la forma pedida: no todas las IA la respetan. */
+    private function limpiar(mixed $lista, array $campos): array {
+        return array_values(array_filter(is_array($lista) ? $lista : [], function (mixed $dato) use ($campos): bool {
+            foreach ($campos as $campo => $tipo) {
+                $valor = is_array($dato) ? ($dato[$campo] ?? null) : null;
+                if ($tipo === self::NUMERO ? !is_int($valor) : !is_string($valor)) {
+                    return false;
+                }
+            }
+            return true;
+        }));
     }
 
     private function enviar(array $esquema): string {

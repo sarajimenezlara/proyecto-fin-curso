@@ -15,6 +15,7 @@ class Festival {
 
     public function getId(): int { return $this->id; }
     public function getNombre(): string { return $this->nombre; }
+    public function getDescripcion(): string { return $this->descripcion; }
     public function getTipoMusica(): string { return $this->tipoMusica; }
     public function getFechaInicio(): string { return $this->fechaInicio; }
     public function getFechaFin(): string { return $this->fechaFin; }

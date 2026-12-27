@@ -7,6 +7,7 @@ type AreaTextoProps = {
   filas?: number;
   maximo?: number; // de caracteres
   ayuda?: string;
+  obligatorio?: boolean;
   ref?: Ref<HTMLTextAreaElement>; // para leerlo o cambiarlo desde fuera
 };
 
@@ -17,12 +18,16 @@ function AreaTexto({
   filas = 3,
   maximo = 2000,
   ayuda,
+  obligatorio = false,
   ref,
 }: AreaTextoProps) {
   return (
     <div>
       <label htmlFor={id} className="block font-medium">
-        {etiqueta} <span className="font-normal text-slate-600">(opcional)</span>
+        {etiqueta}{" "}
+        {!obligatorio && (
+          <span className="font-normal text-slate-600">(opcional)</span>
+        )}
       </label>
       <textarea
         ref={ref}
@@ -30,6 +35,7 @@ function AreaTexto({
         name={id}
         defaultValue={valor}
         rows={filas}
+        required={obligatorio}
         maxLength={maximo}
         aria-describedby={ayuda ? `${id}-ayuda` : undefined}
         className="mt-1 w-full rounded-md border border-slate-400 bg-white px-3 py-2"

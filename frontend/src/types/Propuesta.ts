@@ -1,4 +1,5 @@
-import type { Actuacion, Conflicto } from "./Horario";
+import type { Artista } from "./Artista";
+import type { Actuacion, Conflicto, MiActuacion } from "./Horario";
 
 // Sin «antes» es una actuación nueva; sin «despues», una que se quita
 export type Cambio = { antes: Actuacion | null; despues: Actuacion | null };
@@ -20,3 +21,18 @@ export type Imprevisto = { indicaciones: string } & (
   | { motivo: "artista"; artista_id: number }
   | { motivo: "escenario"; escenario_id: number; dia: string; desde: string }
 );
+
+export type Recomendacion = {
+  artista: Omit<Artista, "puede_editar">;
+  motivo: string;
+  ha_pedido_participar: boolean;
+};
+
+export type Gustos = {
+  festival_id: number;
+  gustos: string;
+  llegada: string; // vacía si le da igual
+  salida: string;
+};
+
+export type ActuacionSugerida = MiActuacion & { motivo: string };

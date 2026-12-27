@@ -7,6 +7,7 @@ import PedirParticipar from "../components/PedirParticipar";
 import SeccionEscenarios from "../components/SeccionEscenarios";
 import SeccionHorario from "../components/SeccionHorario";
 import SeccionPersonal from "../components/SeccionPersonal";
+import SeccionRecomendaciones from "../components/SeccionRecomendaciones";
 import SeccionSolicitudes from "../components/SeccionSolicitudes";
 import { mensajeDeError } from "../services/api";
 import {
@@ -153,6 +154,7 @@ function FestivalPage({ usuario, onCambio }: FestivalPageProps) {
       {esOrganizador && (
         <SeccionSolicitudes festivalId={festival.id} onCambio={onCambio} />
       )}
+      {esOrganizador && <SeccionRecomendaciones festivalId={festival.id} />}
       <SeccionHorario
         festival={festival}
         puedeEditar={esOrganizador}

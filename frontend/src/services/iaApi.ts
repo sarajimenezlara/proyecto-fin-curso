@@ -1,6 +1,13 @@
 import type { DatosArtista } from "../types/Artista";
 import type { DatosFestival } from "../types/Festival";
-import type { DatosReparto, Imprevisto, Propuesta } from "../types/Propuesta";
+import type {
+  ActuacionSugerida,
+  DatosReparto,
+  Gustos,
+  Imprevisto,
+  Propuesta,
+  Recomendacion,
+} from "../types/Propuesta";
 import { enviar } from "./api";
 
 type Ficha =
@@ -29,4 +36,20 @@ export async function pedirPlanB(
   const cuerpo = { festival_id: festivalId, ...imprevisto };
   return (await enviar<{ propuesta: Propuesta }>("POST", "ia/plan-b", cuerpo))
     .propuesta;
+}
+
+export async function recomendarArtistas(
+  festivalId: number,
+  indicaciones: string,
+): Promise<Recomendacion[]> {
+  const cuerpo = { festival_id: festivalId, indicaciones };
+  return (
+    await enviar<{ recomendados: Recomendacion[] }>("POST", "ia/artistas", cuerpo)
+  ).recomendados;
+}
+
+// Qué ver en un festival. No lo guarda en «Mi ruta».
+export async function sugerirRuta(gustos: Gustos): Promise<ActuacionSugerida[]> {
+  return (await enviar<{ ruta: ActuacionSugerida[] }>("POST", "ia/ruta", gustos))
+    .ruta;
 }
