@@ -1,5 +1,8 @@
 <?php
 require_once __DIR__ . '/Fechas.php';
+require_once __DIR__ . '/Artista.php';
+require_once __DIR__ . '/Escenario.php';
+require_once __DIR__ . '/Festival.php';
 
 /**
  * Un artista en un escenario, con fecha y hora de inicio y de fin.
@@ -23,6 +26,18 @@ class Actuacion {
         private string $fin
     ) {}
 
+    /** Una que todavía no está guardada ni tiene escenario ni hora. */
+    public static function nueva(int $id, Artista $artista, Festival $festival): self {
+        return new self($id, $artista->getId(), $artista->getNombre(), $artista->getMinutosMontaje(),
+            0, '', $festival->getId(), $festival->getNombre(), '', '');
+    }
+
+    /** Copia de esta en otro escenario y a otra hora. La original no cambia. */
+    public function moverA(Escenario $escenario, string $inicio, string $fin): self {
+        return new self($this->id, $this->artistaId, $this->artista, $this->minutosMontaje,
+            $escenario->getId(), $escenario->getNombre(), $this->festivalId, $this->festival, $inicio, $fin);
+    }
+
     public function getId(): int { return $this->id; }
     public function getArtistaId(): int { return $this->artistaId; }
     public function getArtista(): string { return $this->artista; }
@@ -33,6 +48,7 @@ class Actuacion {
     public function getFestival(): string { return $this->festival; }
     public function getInicio(): string { return $this->inicio; }
     public function getFin(): string { return $this->fin; }
+    public function getMinutos(): int { return Fechas::minutosEntre($this->inicio, $this->fin); }
 
     /** Día del festival al que pertenece: la 01:00 del 11 de julio es la noche del 10. */
     public function getDia(): string {

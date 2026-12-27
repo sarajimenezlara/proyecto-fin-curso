@@ -165,9 +165,13 @@ class MainController {
         return $escenario;
     }
 
-    /** Datos de una actuación ya comprobados. Los usan dos controladores. */
-    protected function datosActuacion(Festival $festival): array {
-        $datos = $this->cuerpo();
+    /** @param Actuacion[] $actuaciones @return int[] ids de sus artistas, sin repetir */
+    protected function artistasDe(array $actuaciones): array {
+        return array_values(array_unique(array_map(fn(Actuacion $a) => $a->getArtistaId(), $actuaciones)));
+    }
+
+    /** Comprueba los datos de una actuación. Los usan dos controladores. */
+    protected function datosActuacion(Festival $festival, array $datos): array {
         $artistaId = $datos['artista_id'] ?? null;
         if (!is_int($artistaId) || !(new ArtistaRepository())->getById($artistaId)) {
             $this->error('Elige un artista de la lista.', 422);

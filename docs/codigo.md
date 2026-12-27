@@ -144,6 +144,32 @@ Para usar Ollama en el mismo ordenador, tiene que aceptar conexiones desde Docke
 
 El botón «Escribir con IA» del festival y de la ficha de artista envía lo que hay en el formulario, aunque no se haya guardado. Si ya había un texto, lo mejora. El resultado se escribe en el campo, y se puede cambiar o volver a lo que había.
 
+### Horario y plan B
+
+**La IA elige y PHP calcula.** Al principio la IA ponía también las horas, y se equivocaba: repetía artistas, cambiaba duraciones y no dejaba tiempo de montaje. Ahora se reparten el trabajo:
+
+| Quién | Qué decide |
+|---|---|
+| La IA | En qué escenario y qué día toca cada artista, y en qué orden |
+| `Planificador.php` | A qué hora exacta cabe cada uno, con su montaje y sin chocar con nada |
+| `DetectorConflictos.php` | Revisa el resultado con las mismas reglas que un horario hecho a mano |
+| El organizador | Si lo acepta |
+
+El recorrido, en `HorarioIA.php`:
+
+1. Se envían a la IA los artistas, los escenarios y los minutos libres de cada día.
+2. PHP busca hora para cada artista en el orden recibido, probando de 5 en 5 minutos.
+3. Si falta alguno, no cabe o está en un escenario inventado, **se le explica el fallo y se le pide otra respuesta**, una sola vez. Se queda la mejor de las dos.
+4. React enseña la propuesta en la parrilla, en verde. Las actuaciones nuevas llevan un id negativo, porque aún no existen en la base de datos.
+5. Al aceptar, `PUT /api/festivales/{id}/horario` guarda todos los cambios en **una transacción**: o todos o ninguno. Se comprueban otra vez, porque llegan desde el navegador.
+
+El **plan B** funciona igual, con dos casos:
+
+- **Se cierra un escenario.** La IA elige a dónde va cada actuación afectada, y PHP busca la hora más parecida a la que tenía. Nunca la pone antes del imprevisto. Si no cabe entera, la acorta, como mucho hasta la mitad. Si aun así no cabe, propone quitarla.
+- **Cancela un artista.** La IA elige un sustituto entre los que PHP sabe que están libres a esa hora. No salen los que ya tocan en el festival ni los que el organizador ha rechazado. El sustituto toca como mucho media hora antes o después.
+
+Las actuaciones que se mueven conservan su id, así que siguen en la ruta de quien las tenía guardadas.
+
 ## Páginas de React
 
 React Router enseña una página u otra según la dirección, sin recargar la web. Las rutas están en `App.tsx`:
@@ -182,6 +208,7 @@ React Router enseña una página u otra según la dirección, sin recargar la we
 | PUT | `/api/festivales/{id}/estado` | Su organizador; el admin solo para retirarlo | Lo publica o lo pasa a borrador |
 | POST | `/api/festivales/{id}/escenarios` | Su organizador | Añade un escenario |
 | GET | `/api/festivales/{id}/horario` | Quien puede ver el festival | Actuaciones (con las que has guardado), y los conflictos si lo organizas o eres admin |
+| PUT | `/api/festivales/{id}/horario` | Su organizador | Guarda los cambios de una propuesta |
 | POST | `/api/festivales/{id}/actuaciones` | Su organizador | Añade una actuación |
 | GET | `/api/festivales/{id}/solicitudes` | Su organizador | Solicitudes recibidas, con la ficha de cada artista |
 | POST | `/api/festivales/{id}/solicitudes` | Artistas | Pide participar |
@@ -200,6 +227,8 @@ React Router enseña una página u otra según la dirección, sin recargar la we
 | PUT, DELETE | `/api/actuaciones/{id}` | El organizador del festival | Cambia o borra una actuación |
 | PUT, DELETE | `/api/escenarios/{id}` | El organizador del festival | Cambia o borra un escenario |
 | POST | `/api/ia/descripcion` | Con sesión; la de un artista, solo artistas, organizadores y admin | Propone una descripción |
+| POST | `/api/ia/horario` | El organizador del festival | Propone dónde y cuándo tocan los artistas elegidos |
+| POST | `/api/ia/plan-b` | El organizador del festival | Propone cómo reorganizar el horario tras un imprevisto |
 | GET, POST | `/api/artistas` | Organizadores y admin | Lista de artistas, o añade uno sin cuenta |
 | GET | `/api/artistas/generos` | Con sesión | Géneros musicales |
 | GET | `/api/artistas/mia` | Artistas | Mi ficha |
@@ -207,7 +236,7 @@ React Router enseña una página u otra según la dirección, sin recargar la we
 
 ## Decisiones
 
-- **Los conflictos los busca PHP,** no la base de datos ni la IA. La base de datos los permite para poder avisar, y la IA solo hará propuestas que se comprobarán con el mismo detector.
+- **Los conflictos los busca PHP,** no la base de datos ni la IA. La base de datos los permite para poder avisar, y la IA solo hace propuestas, que se comprueban con el mismo detector.
 - **No se pueden cambiar las fechas** de un festival si alguna actuación quedaría fuera: habría actuaciones que no se ven en ningún día.
 - **Sin framework:** el código es más largo, pero se ve y se puede explicar cada paso.
 - **Al registrarse como artista** se crea también su ficha, dentro de una transacción: o se guardan las dos cosas o ninguna.

@@ -15,6 +15,11 @@ class Artista {
     public function getId(): int { return $this->id; }
     public function getUsuarioId(): ?int { return $this->usuarioId; }
     public function getCreadoPor(): ?int { return $this->creadoPor; }
+    public function getNombre(): string { return $this->nombre; }
+    public function getDescripcion(): string { return $this->descripcion; }
+    public function getMinutosMontaje(): int { return $this->minutosMontaje; }
+    /** @return string[] */
+    public function getNombresGeneros(): array { return array_column($this->generos, 'nombre'); }
 
     public function toArray(): array {
         return [

@@ -28,7 +28,7 @@ class ActuacionController extends MainController {
 
         $this->exigirMetodo('PUT');
         $festival = (new FestivalRepository())->getById($actuacion->getFestivalId());
-        $repo->actualizar($actuacion->getId(), $this->datosActuacion($festival));
+        $repo->actualizar($actuacion->getId(), $this->datosActuacion($festival, $this->cuerpo()));
         $this->json(['actuacion' => $repo->getById($actuacion->getId())->toArray()]);
     }
 

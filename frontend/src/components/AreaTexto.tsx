@@ -5,10 +5,20 @@ type AreaTextoProps = {
   etiqueta: string;
   valor?: string;
   filas?: number;
+  maximo?: number; // de caracteres
+  ayuda?: string;
   ref?: Ref<HTMLTextAreaElement>; // para leerlo o cambiarlo desde fuera
 };
 
-function AreaTexto({ id, etiqueta, valor, filas = 3, ref }: AreaTextoProps) {
+function AreaTexto({
+  id,
+  etiqueta,
+  valor,
+  filas = 3,
+  maximo = 2000,
+  ayuda,
+  ref,
+}: AreaTextoProps) {
   return (
     <div>
       <label htmlFor={id} className="block font-medium">
@@ -20,9 +30,15 @@ function AreaTexto({ id, etiqueta, valor, filas = 3, ref }: AreaTextoProps) {
         name={id}
         defaultValue={valor}
         rows={filas}
-        maxLength={2000}
+        maxLength={maximo}
+        aria-describedby={ayuda ? `${id}-ayuda` : undefined}
         className="mt-1 w-full rounded-md border border-slate-400 bg-white px-3 py-2"
       />
+      {ayuda && (
+        <p id={`${id}-ayuda`} className="mt-1 text-sm text-slate-600">
+          {ayuda}
+        </p>
+      )}
     </div>
   );
 }

@@ -9,7 +9,7 @@ class FestivalController extends MainController {
      * /api/festivales/3                 GET ver, PUT cambiar, DELETE borrar
      * /api/festivales/3/estado          PUT publicar o pasar a borrador
      * /api/festivales/3/escenarios      POST añadir un escenario
-     * /api/festivales/3/horario         GET actuaciones y conflictos
+     * /api/festivales/3/horario         GET actuaciones y conflictos, PUT guardar una propuesta
      * /api/festivales/3/actuaciones     POST añadir una actuación
      * /api/festivales/3/solicitudes     GET las recibidas, POST pedir participar
      * /api/festivales/3/personal        GET trabajadores y turnos, POST añadir un trabajador
@@ -41,7 +41,7 @@ class FestivalController extends MainController {
                 $this->crearEscenario($festival);
                 break;
             case 'horario':
-                $this->horario($festival);
+                $metodo === 'PUT' ? $this->guardarPropuesta($festival) : $this->horario($festival);
                 break;
             case 'actuaciones':
                 $this->crearActuacion($festival);
@@ -93,7 +93,7 @@ class FestivalController extends MainController {
             $conflictos = (new DetectorConflictos())->detectar(
                 $actuaciones,
                 (new EscenarioRepository())->getByFestival($festival->getId()),
-                $repo->getDeSusArtistasEnOtrosFestivales($festival->getId())
+                $repo->getEnOtrosFestivales($festival->getId(), $this->artistasDe($actuaciones))
             );
         }
         $favoritas = $usuario ? (new FavoritoRepository())->getIds($usuario->getId()) : [];
@@ -106,12 +106,48 @@ class FestivalController extends MainController {
         ]);
     }
 
+    /**
+     * Guarda los cambios de una propuesta que ha aceptado el organizador. Llegan
+     * desde el navegador, así que se comprueban igual que si los hubiera escrito a mano.
+     */
+    private function guardarPropuesta(Festival $festival): never {
+        $this->exigirRolEnFestival('organizador', $festival->getId());
+        $cambios = $this->cuerpo()['cambios'] ?? null;
+        if (!is_array($cambios) || !$cambios || count($cambios) > 200) {
+            $this->error('La propuesta no es válida.', 422);
+        }
+        $repo = new ActuacionRepository();
+        $actuales = [];
+        foreach ($repo->getByFestival($festival->getId()) as $actuacion) {
+            $actuales[$actuacion->getId()] = $actuacion;
+        }
+        [$nuevas, $cambiadas, $quitadas] = [[], [], []];
+        foreach ($cambios as $cambio) {
+            $id = $cambio['antes']['id'] ?? null;
+            $despues = $cambio['despues'] ?? null;
+            if ($id !== null && (!is_int($id) || !isset($actuales[$id]))) {
+                $this->error('El horario ha cambiado mientras mirabas la propuesta. Pide otra.', 409);
+            }
+            if (is_array($despues)) {
+                $datos = $this->datosActuacion($festival, $despues);
+                $id === null ? $nuevas[] = $datos : $cambiadas[$id] = $datos;
+            } elseif ($id !== null) {
+                $quitadas[] = $id;
+            }
+        }
+        if (!$nuevas && !$cambiadas && !$quitadas) {
+            $this->error('La propuesta no es válida.', 422);
+        }
+        $repo->guardarCambios($nuevas, $cambiadas, $quitadas);
+        $this->json(['guardada' => true]);
+    }
+
     /** Se guarda aunque tenga conflictos: el organizador los ve en rojo y decide. */
     private function crearActuacion(Festival $festival): never {
         $this->exigirMetodo('POST');
         $this->exigirRolEnFestival('organizador', $festival->getId());
         $repo = new ActuacionRepository();
-        $id = $repo->crear($this->datosActuacion($festival));
+        $id = $repo->crear($this->datosActuacion($festival, $this->cuerpo()));
         $this->json(['actuacion' => $repo->getById($id)->toArray()], 201);
     }
 

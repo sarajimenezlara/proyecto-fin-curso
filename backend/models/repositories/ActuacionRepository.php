@@ -42,19 +42,19 @@ class ActuacionRepository {
     }
 
     /**
-     * Dónde más actúan los artistas de este festival. Solo cuenta los festivales
+     * Dónde más actúan estos artistas, aparte de este festival. Solo cuenta los
      * publicados, para no contarle a nadie lo que otro tiene en borrador.
+     * @param int[] $artistaIds
      * @return Actuacion[]
      */
-    public function getDeSusArtistasEnOtrosFestivales(int $festivalId): array {
-        $stmt = $this->db->prepare(self::SELECT . "
-            WHERE f.estado = 'publicado' AND f.id <> ? AND a.artista_id IN (
-                SELECT a2.artista_id FROM actuacion a2
-                JOIN escenario e2 ON e2.id = a2.escenario_id
-                WHERE e2.festival_id = ?
-            )");
-        $stmt->bind_param('ii', $festivalId, $festivalId);
-        $stmt->execute();
+    public function getEnOtrosFestivales(int $festivalId, array $artistaIds): array {
+        if (!$artistaIds) {
+            return [];
+        }
+        // Un ? por cada artista: los valores nunca se escriben dentro de la consulta
+        $huecos = implode(', ', array_fill(0, count($artistaIds), '?'));
+        $stmt = $this->db->prepare(self::SELECT . " WHERE f.estado = 'publicado' AND f.id <> ? AND a.artista_id IN ($huecos)");
+        $stmt->execute([$festivalId, ...$artistaIds]);
         return array_map($this->mapRow(...), $stmt->get_result()->fetch_all(MYSQLI_ASSOC));
     }
 
@@ -106,6 +106,27 @@ class ActuacionRepository {
         $stmt = $this->db->prepare('UPDATE actuacion SET artista_id = ?, escenario_id = ?, inicio = ?, fin = ? WHERE id = ?');
         $stmt->bind_param('iissi', $datos['artista_id'], $datos['escenario_id'], $datos['inicio'], $datos['fin'], $id);
         $stmt->execute();
+    }
+
+    /**
+     * Guarda de una vez los cambios de una propuesta: o todos o ninguno.
+     * @param array[] $nuevas datos de cada una
+     * @param array<int, array> $cambiadas datos de cada una, por id
+     * @param int[] $quitadas ids
+     */
+    public function guardarCambios(array $nuevas, array $cambiadas, array $quitadas): void {
+        $this->db->begin_transaction();
+        try {
+            array_walk($quitadas, fn(int $id) => $this->borrar($id));
+            foreach ($cambiadas as $id => $datos) {
+                $this->actualizar($id, $datos);
+            }
+            array_walk($nuevas, fn(array $datos) => $this->crear($datos));
+            $this->db->commit();
+        } catch (Throwable $e) {
+            $this->db->rollback();
+            throw $e;
+        }
     }
 
     public function borrar(int $id): void {

@@ -6,6 +6,7 @@ import MensajeError from "./MensajeError";
 type FormularioProps = {
   children: ReactNode;
   textoBoton: string;
+  textoEnviando?: string; // para lo que tarda, como la IA
   onGuardar: (formData: FormData) => Promise<void>;
   onCancelar?: () => void;
 };
@@ -15,6 +16,7 @@ type FormularioProps = {
 function Formulario({
   children,
   textoBoton,
+  textoEnviando = textoBoton,
   onGuardar,
   onCancelar,
 }: FormularioProps) {
@@ -46,7 +48,7 @@ function Formulario({
       <MensajeError texto={error} />
       <div className="flex flex-wrap gap-3">
         <Boton type="submit" disabled={enviando}>
-          {textoBoton}
+          {enviando ? textoEnviando : textoBoton}
         </Boton>
         {onCancelar && (
           <Boton estilo="secundario" onClick={onCancelar}>

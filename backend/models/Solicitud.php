@@ -14,6 +14,7 @@ class Solicitud {
 
     public function getId(): int { return $this->id; }
     public function getArtistaId(): int { return $this->artistaId; }
+    public function getEstado(): string { return $this->estado; }
     public function getFestivalId(): int { return $this->festivalId; }
 
     public function toArray(): array {

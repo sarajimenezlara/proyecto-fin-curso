@@ -4,6 +4,7 @@ import type {
   Horario,
   MiActuacion,
 } from "../types/Horario";
+import type { Cambio } from "../types/Propuesta";
 import { enviar, pedir } from "./api";
 
 export function getHorario(
@@ -36,6 +37,14 @@ export async function getMisActuaciones(
 ): Promise<MiActuacion[]> {
   return (await pedir<{ actuaciones: MiActuacion[] }>("actuaciones", { signal }))
     .actuaciones;
+}
+
+// Guarda de una vez todos los cambios de una propuesta de la IA
+export async function guardarPropuesta(
+  festivalId: number,
+  cambios: Cambio[],
+): Promise<void> {
+  await enviar("PUT", `festivales/${festivalId}/horario`, { cambios });
 }
 
 export async function borrarActuacion(id: number): Promise<void> {

@@ -1,4 +1,5 @@
-import type { Actuacion } from "../types/Horario";
+import type { Actuacion, ActuacionConFavorita } from "../types/Horario";
+import type { Propuesta } from "../types/Propuesta";
 
 const DIA = 24 * 60;
 const CORTE = 8 * 60; // el día del festival va de 08:00 a 08:00, igual que en PHP
@@ -49,4 +50,17 @@ export function repartirEnCarriles<A extends Actuacion>(
       return { ...bloque, carril };
     });
   return { bloques, carriles: Math.max(finales.length, 1) };
+}
+
+// Cómo quedaría el horario si se aceptara la propuesta
+export function aplicarPropuesta(
+  actuaciones: ActuacionConFavorita[],
+  propuesta: Propuesta,
+): ActuacionConFavorita[] {
+  const cambiadas = new Set(propuesta.cambios.map((c) => c.antes?.id));
+  const siguen = actuaciones.filter((a) => !cambiadas.has(a.id));
+  const nuevas = propuesta.cambios.flatMap((c) =>
+    c.despues ? [{ ...c.despues, favorita: false }] : [],
+  );
+  return [...siguen, ...nuevas];
 }

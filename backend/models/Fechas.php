@@ -5,6 +5,11 @@ class Fechas {
         return (new DateTimeImmutable($dia))->modify("$dias days")->format('Y-m-d');
     }
 
+    /** ('2027-10-15 23:30', 45) -> '2027-10-16 00:15' */
+    public static function sumarMinutos(string $momento, int $minutos): string {
+        return (new DateTimeImmutable($momento, new DateTimeZone('UTC')))->modify("$minutos minutes")->format('Y-m-d H:i');
+    }
+
     /** En UTC, para que el cambio de hora de marzo y octubre no sume ni quite una hora. */
     public static function minutosEntre(string $desde, string $hasta): int {
         $utc = new DateTimeZone('UTC');

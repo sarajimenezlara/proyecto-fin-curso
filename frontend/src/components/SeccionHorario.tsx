@@ -7,7 +7,9 @@ import {
   borrarActuacion,
   getHorario,
   guardarActuacion,
+  guardarPropuesta,
 } from "../services/horarioApi";
+import { pedirPlanB, proponerHorario } from "../services/iaApi";
 import type { Artista } from "../types/Artista";
 import type { FestivalCompleto } from "../types/Festival";
 import type {
@@ -16,14 +18,19 @@ import type {
   DatosActuacion,
   Horario,
 } from "../types/Horario";
+import type { Propuesta } from "../types/Propuesta";
 import { listarDias } from "../utils/fechas";
+import { aplicarPropuesta } from "../utils/horario";
 import ActuacionForm from "./ActuacionForm";
 import AvisosHorario from "./AvisosHorario";
 import Boton from "./Boton";
 import Dialogo from "./Dialogo";
 import MensajeError from "./MensajeError";
 import Parrilla from "./Parrilla";
+import PlanBForm from "./PlanBForm";
+import RepartoForm from "./RepartoForm";
 import SelectorDia from "./SelectorDia";
+import VistaPropuesta from "./VistaPropuesta";
 
 type SeccionHorarioProps = {
   festival: FestivalCompleto;
@@ -44,6 +51,8 @@ function SeccionHorario({
   const [error, setError] = useState("");
   const [errorBorrar, setErrorBorrar] = useState("");
   const [avisoRuta, setAvisoRuta] = useState("");
+  const [pidiendo, setPidiendo] = useState<"reparto" | "planB" | null>(null);
+  const [propuesta, setPropuesta] = useState<Propuesta | null>(null);
 
   // Depende de todo el festival: si cambia la hora de un escenario,
   // los conflictos pueden ser otros y hay que volver a pedirlos
@@ -123,28 +132,68 @@ function SeccionHorario({
     setEditando(actuacion);
   }
 
+  // Enseña la propuesta en la parrilla, empezando por el primer día que cambia
+  function verPropuesta(nueva: Propuesta): void {
+    const dias = nueva.cambios.map((c) => (c.despues ?? c.antes)?.dia ?? dia);
+    setPropuesta(nueva);
+    setDiaElegido(dias.toSorted()[0]);
+    setPidiendo(null);
+  }
+
+  async function aceptarPropuesta(): Promise<void> {
+    if (!propuesta) return;
+    await guardarPropuesta(festival.id, propuesta.cambios);
+    setHorario(await getHorario(festival.id));
+    setPropuesta(null);
+  }
+
   const publicado = festival.estado === "publicado";
   const hayEscenarios = festival.escenarios.length > 0;
   const hayActuaciones = (horario?.actuaciones.length ?? 0) > 0;
+  // Con una propuesta a la vista se enseña cómo quedaría, y no se puede editar
+  const actuaciones = propuesta
+    ? aplicarPropuesta(horario?.actuaciones ?? [], propuesta)
+    : (horario?.actuaciones ?? []);
+  const conflictos = (propuesta ?? horario)?.conflictos ?? [];
+  const idsEnHorario = new Set(horario?.actuaciones.map((a) => a.artista_id));
   const actual = editando === "nueva" ? undefined : (editando ?? undefined);
 
   return (
     <section className="mt-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">Horario</h2>
-        {puedeEditar && hayEscenarios && (
-          <Boton onClick={() => abrir("nueva")}>Añadir una actuación</Boton>
+        {puedeEditar && hayEscenarios && !propuesta && (
+          <div className="flex flex-wrap gap-3">
+            <Boton onClick={() => abrir("nueva")}>Añadir una actuación</Boton>
+            <Boton estilo="secundario" onClick={() => setPidiendo("reparto")}>
+              Proponer con IA
+            </Boton>
+            {hayActuaciones && (
+              <Boton estilo="secundario" onClick={() => setPidiendo("planB")}>
+                Plan B con IA
+              </Boton>
+            )}
+          </div>
         )}
       </div>
       <MensajeError texto={error} />
       {!horario && !error && <p className="mt-2">Cargando horario...</p>}
-      {horario && (
+      {propuesta && (
+        <VistaPropuesta
+          propuesta={propuesta}
+          escenarios={festival.escenarios}
+          onVerDia={setDiaElegido}
+          onAceptar={aceptarPropuesta}
+          onDescartar={() => setPropuesta(null)}
+        />
+      )}
+      {horario && !propuesta && (
         <AvisosHorario
           conflictos={horario.conflictos}
           onVerDia={setDiaElegido}
         />
       )}
-      {horario && !hayActuaciones && (
+      {horario && !hayActuaciones && !propuesta && (
         <p className="mt-2 text-slate-700">
           {puedeEditar && !hayEscenarios
             ? "Añade primero un escenario y podrás colocar las actuaciones."
@@ -162,7 +211,7 @@ function SeccionHorario({
               para guardar las que quieras ver.
             </p>
           )}
-          {publicado && hayActuaciones && haySesion && (
+          {publicado && hayActuaciones && haySesion && !propuesta && (
             <p role="status" className="text-slate-700">
               {avisoRuta || "Pulsa la estrella de las que quieras ver."}{" "}
               <Link to="/mi-ruta" className="text-orange-800 underline">
@@ -172,14 +221,41 @@ function SeccionHorario({
           )}
           <Parrilla
             escenarios={festival.escenarios}
-            actuaciones={horario.actuaciones.filter((a) => a.dia === dia)}
-            conRevision={
-              new Set(horario.conflictos.flatMap((c) => c.actuaciones))
+            actuaciones={actuaciones.filter((a) => a.dia === dia)}
+            conRevision={new Set(conflictos.flatMap((c) => c.actuaciones))}
+            propuestas={new Set(propuesta?.cambios.map((c) => c.despues?.id ?? 0))}
+            onElegir={puedeEditar && !propuesta ? abrir : undefined}
+            onFavorita={
+              publicado && haySesion && !propuesta ? cambiarFavorita : undefined
             }
-            onElegir={puedeEditar ? abrir : undefined}
-            onFavorita={publicado && haySesion ? cambiarFavorita : undefined}
           />
         </div>
+      )}
+      {pidiendo && (
+        <Dialogo
+          titulo={pidiendo === "reparto" ? "Proponer con IA" : "Plan B con IA"}
+          onCerrar={() => setPidiendo(null)}
+        >
+          {pidiendo === "reparto" ? (
+            <RepartoForm
+              festivalId={festival.id}
+              artistas={artistas.filter((a) => !idsEnHorario.has(a.id))}
+              onPedir={async (datos) =>
+                verPropuesta(await proponerHorario(festival.id, datos))
+              }
+            />
+          ) : (
+            <PlanBForm
+              actuaciones={horario?.actuaciones ?? []}
+              escenarios={festival.escenarios}
+              dias={dias}
+              dia={dia}
+              onPedir={async (imprevisto) =>
+                verPropuesta(await pedirPlanB(festival.id, imprevisto))
+              }
+            />
+          )}
+        </Dialogo>
       )}
       {editando && (
         <Dialogo

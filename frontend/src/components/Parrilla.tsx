@@ -9,6 +9,7 @@ type ParrillaProps = {
   escenarios: Escenario[];
   actuaciones: ActuacionConFavorita[]; // las del día que se está viendo
   conRevision: Set<number>; // ids de las que tienen algún conflicto
+  propuestas?: Set<number>; // ids de las que propone la IA y aún no están guardadas
   onElegir?: (actuacion: ActuacionConFavorita) => void; // si falta, no se pueden cambiar
   onFavorita?: (actuacion: ActuacionConFavorita) => void; // si falta, no sale la estrella
 };
@@ -18,6 +19,7 @@ function Parrilla({
   escenarios,
   actuaciones,
   conRevision,
+  propuestas,
   onElegir,
   onFavorita,
 }: ParrillaProps) {
@@ -47,15 +49,16 @@ function Parrilla({
   function pintarBloque(bloque: Bloque<ActuacionConFavorita>, carriles: number) {
     const { actuacion, desde, hasta, carril } = bloque;
     const revisar = conRevision.has(actuacion.id);
-    const estilo = `flex h-full w-full flex-col justify-start overflow-hidden rounded px-2 py-0.5 text-left text-sm leading-tight text-white ${
-      revisar ? "bg-red-700" : "bg-slate-700"
-    } ${onFavorita ? "pr-9" : ""}`;
+    const propuesta = propuestas?.has(actuacion.id) ?? false;
+    const color = revisar ? "bg-red-700" : propuesta ? "bg-teal-700" : "bg-slate-700";
+    const estilo = `flex h-full w-full flex-col justify-start overflow-hidden rounded px-2 py-0.5 text-left text-sm leading-tight text-white ${color} ${onFavorita ? "pr-9" : ""}`;
     const texto = (
       <>
         <span className="w-full truncate font-semibold">{actuacion.artista}</span>
         <span>
           {actuacion.hora_inicio} a {actuacion.hora_fin}
           {revisar && ", revisar"}
+          {propuesta && ", propuesta"}
         </span>
       </>
     );
