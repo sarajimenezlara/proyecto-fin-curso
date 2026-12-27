@@ -1,64 +1,76 @@
 <?php
 require_once __DIR__ . '/mainController.php';
 
-/** La ruta de cada persona: las actuaciones que quiere ver. */
+/** Festivales y artistas favoritos de quien ha iniciado sesión. */
 class FavoritoController extends MainController {
     /**
-     * /api/favoritos      GET mi ruta
-     * /api/favoritos/7    PUT guardar la actuación 7, DELETE quitarla
+     * /api/favoritos               GET mis favoritos
+     * /api/favoritos/festival/3    PUT marcar, DELETE quitar
+     * /api/favoritos/artista/7     PUT marcar, DELETE quitar
      */
-    public function run(string $action): void {
+    public function run(string $tipo, string $id = ''): void {
         $usuario = $this->exigirLogin();
-        if ($action === '') {
-            $this->miRuta($usuario);
+        if ($tipo === '') {
+            $this->listar($usuario);
         }
-        if (!ctype_digit($action)) {
+        if (!FavoritoRepository::existeTipo($tipo) || !ctype_digit($id)) {
             $this->noEncontrado();
         }
+        $repo = new FavoritoRepository();
         if ($_SERVER['REQUEST_METHOD'] === 'DELETE') {
-            (new FavoritoRepository())->borrar($usuario->getId(), (int)$action);
-            $this->json(['borrado' => true]);
+            $repo->borrar($tipo, $usuario->getId(), (int)$id);
+            $this->json(['favorito' => false]);
         }
-        $this->guardar($usuario, (int)$action);
-    }
-
-    private function miRuta(Usuario $usuario): never {
-        $this->exigirMetodo('GET');
-        $ruta = (new ActuacionRepository())->getFavoritas($usuario->getId());
-        $this->json(['ruta' => array_map(fn(Actuacion $a) => [
-            ...$a->toArrayConFestival(),
-            'terminada' => $a->getFin() < date('Y-m-d H:i'),
-            'coincide_con' => $this->coincidencias($a, $ruta),
-        ], $ruta)]);
-    }
-
-    private function guardar(Usuario $usuario, int $id): never {
         $this->exigirMetodo('PUT');
-        $repo = new ActuacionRepository();
-        $actuacion = $repo->getById($id);
-        $festival = $actuacion ? (new FestivalRepository())->getById($actuacion->getFestivalId()) : null;
-        // Mismo mensaje si es de un borrador, para no revelar que existe
-        if (!$festival?->isPublicado()) {
-            $this->error('Esa actuación no existe.', 404);
+        $puedeVerlo = $tipo === 'festival'
+            ? (new FestivalRepository())->getById((int)$id)?->isPublicado()
+            : $this->puedeVerArtista($usuario, (int)$id);
+        // Mismo mensaje exista o no, para no revelar borradores ni fichas
+        if (!$puedeVerlo) {
+            $this->error("Ese $tipo no existe.", 404);
         }
-        (new FavoritoRepository())->guardar($usuario->getId(), $id);
-        // Se guarda aunque coincida con otra: cada cual decide si va a media
-        $this->json(['coincide_con' => $this->coincidencias($actuacion, $repo->getFavoritas($usuario->getId()))]);
+        $repo->guardar($tipo, $usuario->getId(), (int)$id);
+        $this->json(['favorito' => true]);
     }
 
-    /**
-     * Las de la ruta que coinciden en hora con esta, listas para enseñar.
-     * @param Actuacion[] $ruta
-     * @return string[]
-     */
-    private function coincidencias(Actuacion $actuacion, array $ruta): array {
-        $coinciden = array_filter(
-            $ruta,
-            fn(Actuacion $otra) => $otra->getId() !== $actuacion->getId() && $otra->seSolapaCon($actuacion)
+    private function listar(Usuario $usuario): never {
+        $this->exigirMetodo('GET');
+        $repo = new FavoritoRepository();
+        $festivalIds = $repo->getIds('festival', $usuario->getId());
+        // Si un festival vuelve a borrador deja de salir, pero no se pierde
+        $festivales = array_filter(
+            (new FestivalRepository())->getPublicados(),
+            fn(Festival $f) => in_array($f->getId(), $festivalIds, true)
         );
-        return array_values(array_map(function (Actuacion $otra) use ($actuacion): string {
-            $donde = $otra->getFestivalId() === $actuacion->getFestivalId() ? '' : ", en {$otra->getFestival()}";
-            return "{$otra->getArtista()} ({$otra->getHoras()}$donde)";
-        }, $coinciden));
+
+        $artistaRepo = new ArtistaRepository();
+        $actuacionRepo = new ActuacionRepository();
+        $ahora = date('Y-m-d H:i');
+        $artistas = array_map(function (int $id) use ($artistaRepo, $actuacionRepo, $ahora): array {
+            $proximas = array_filter(
+                $actuacionRepo->getPublicadasByArtista($id),
+                fn(Actuacion $a) => $a->getFin() > $ahora
+            );
+            return [
+                ...$artistaRepo->getById($id)->toArrayPublico(),
+                'favorito' => true,
+                'proximas' => array_map(fn(Actuacion $a) => $a->toArrayConFestival(), array_values($proximas)),
+            ];
+        }, $repo->getIds('artista', $usuario->getId()));
+        usort($artistas, fn(array $a, array $b) => strcasecmp($a['nombre'], $b['nombre']));
+
+        $this->json([
+            'festivales' => array_map(fn(Festival $f) => [...$f->toArray(), 'favorito' => true], array_values($festivales)),
+            'artistas' => $artistas,
+        ]);
+    }
+
+    /** Los organizadores ven todas las fichas. Los demás, a quien toca en un festival publicado. */
+    private function puedeVerArtista(Usuario $usuario, int $id): bool {
+        if ((new ActuacionRepository())->getPublicadasByArtista($id)) {
+            return true;
+        }
+        return ($usuario->getRol() === 'admin' || $this->esOrganizador($usuario))
+            && (new ArtistaRepository())->getById($id) !== null;
     }
 }

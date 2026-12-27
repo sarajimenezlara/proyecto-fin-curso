@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { mensajeDeError } from "../services/api";
-import { guardarFavorita } from "../services/favoritosApi";
 import { getFestivales } from "../services/festivalesApi";
 import { sugerirRuta } from "../services/iaApi";
+import { guardarEnRuta } from "../services/rutaApi";
 import type { Festival } from "../types/Festival";
 import type { ActuacionSugerida } from "../types/Propuesta";
 import { formatearMomento } from "../utils/fechas";
@@ -55,7 +55,7 @@ function MontarRuta({ onGuardada }: MontarRutaProps) {
     setError("");
     setGuardando(true);
     try {
-      await Promise.all(sugeridas.map((a) => guardarFavorita(a.id)));
+      await Promise.all(sugeridas.map((a) => guardarEnRuta(a.id)));
       await onGuardada();
       setSugeridas(null);
     } catch (e) {
@@ -69,7 +69,7 @@ function MontarRuta({ onGuardada }: MontarRutaProps) {
 
   return (
     <section className="mt-10">
-      <h2 className="text-xl font-semibold">Montar mi ruta con IA</h2>
+      <h2 className="text-xl font-semibold">Montar mi ruta</h2>
       <div className="mt-3 max-w-xl">
         <Formulario
           textoBoton="Sugerir qué ver"
@@ -114,7 +114,7 @@ function MontarRuta({ onGuardada }: MontarRutaProps) {
         )}
         {sugeridas && sugeridas.length > 0 && (
           <div className="mt-4 rounded-md border border-teal-700 bg-teal-50 p-4">
-            <h3 className="font-semibold">Sugerencia de la IA, sin guardar</h3>
+            <h3 className="font-semibold">Sugerencia, sin guardar</h3>
             <ul className="mt-3 space-y-3">
               {sugeridas.map((a) => (
                 <li key={a.id}>

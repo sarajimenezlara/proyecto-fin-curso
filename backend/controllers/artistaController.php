@@ -6,6 +6,9 @@ require_once __DIR__ . '/mainController.php';
  * cada artista con cuenta ve y cambia la suya.
  */
 class ArtistaController extends MainController {
+    /** @var ?int[] ids de los artistas favoritos de quien hace la petición */
+    private ?array $favoritos = null;
+
     /**
      * /api/artistas            GET lista, POST crear
      * /api/artistas/generos    GET géneros que se pueden elegir
@@ -83,7 +86,13 @@ class ArtistaController extends MainController {
     }
 
     private function conPermiso(Artista $artista, Usuario $usuario): array {
-        return [...$artista->toArray(), 'puede_editar' => $this->puedeEditar($artista, $usuario)];
+        // Se piden una sola vez, aunque la lista tenga muchos artistas
+        $this->favoritos ??= $this->misFavoritos('artista');
+        return [
+            ...$artista->toArray(),
+            'puede_editar' => $this->puedeEditar($artista, $usuario),
+            'favorito' => in_array($artista->getId(), $this->favoritos, true),
+        ];
     }
 
     private function datosArtista(): array {

@@ -7,6 +7,7 @@ require_once __DIR__ . '/../models/repositories/ArtistaRepository.php';
 require_once __DIR__ . '/../models/repositories/ActuacionRepository.php';
 require_once __DIR__ . '/../models/repositories/SolicitudRepository.php';
 require_once __DIR__ . '/../models/repositories/TurnoRepository.php';
+require_once __DIR__ . '/../models/repositories/RutaRepository.php';
 require_once __DIR__ . '/../models/repositories/FavoritoRepository.php';
 
 /**
@@ -88,6 +89,12 @@ class MainController {
             $this->error('No tienes permiso para hacer esto.', 403);
         }
         return $usuario;
+    }
+
+    /** Ids de los favoritos de quien hace la petición. Vacío si no ha iniciado sesión. @return int[] */
+    protected function misFavoritos(string $tipo): array {
+        $usuario = $this->usuarioActual();
+        return $usuario ? (new FavoritoRepository())->getIds($tipo, $usuario->getId()) : [];
     }
 
     /** 'organizador', 'trabajador' o null si no participa en ese festival. */

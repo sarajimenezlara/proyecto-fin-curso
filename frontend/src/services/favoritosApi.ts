@@ -1,21 +1,14 @@
-import type { ActuacionDeRuta } from "../types/Horario";
+import type { Favoritos, TipoFavorito } from "../types/Favoritos";
 import { enviar, pedir } from "./api";
 
-export async function getMiRuta(
-  signal?: AbortSignal,
-): Promise<ActuacionDeRuta[]> {
-  return (await pedir<{ ruta: ActuacionDeRuta[] }>("favoritos", { signal })).ruta;
+export function getFavoritos(signal: AbortSignal): Promise<Favoritos> {
+  return pedir<Favoritos>("favoritos", { signal });
 }
 
-// Devuelve las que ya estaban guardadas y coinciden en hora con esta
-export async function guardarFavorita(actuacionId: number): Promise<string[]> {
-  const respuesta = await enviar<{ coincide_con: string[] }>(
-    "PUT",
-    `favoritos/${actuacionId}`,
-  );
-  return respuesta.coincide_con;
-}
-
-export async function quitarFavorita(actuacionId: number): Promise<void> {
-  await enviar("DELETE", `favoritos/${actuacionId}`);
+export async function cambiarFavorito(
+  tipo: TipoFavorito,
+  id: number,
+  favorito: boolean,
+): Promise<void> {
+  await enviar(favorito ? "PUT" : "DELETE", `favoritos/${tipo}/${id}`);
 }

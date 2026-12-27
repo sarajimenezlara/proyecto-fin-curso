@@ -1,3 +1,5 @@
+import type { ArtistaDelCartel } from "./Artista";
+
 export type Actuacion = {
   id: number;
   artista_id: number;
@@ -8,8 +10,8 @@ export type Actuacion = {
   hora_fin: string;
 };
 
-// favorita: si la ha guardado quien está mirando el horario
-export type ActuacionConFavorita = Actuacion & { favorita: boolean };
+// en_ruta: si la ha guardado quien está mirando el horario
+export type ActuacionConRuta = Actuacion & { en_ruta: boolean };
 
 export type Conflicto = {
   tipo: "escenario" | "artista" | "montaje" | "horario";
@@ -20,7 +22,8 @@ export type Conflicto = {
 
 // Los conflictos llegan vacíos si no organizas el festival
 export type Horario = {
-  actuaciones: ActuacionConFavorita[];
+  actuaciones: ActuacionConRuta[];
+  artistas: ArtistaDelCartel[]; // los que tocan, por orden alfabético
   conflictos: Conflicto[];
 };
 

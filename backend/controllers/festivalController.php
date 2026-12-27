@@ -62,7 +62,11 @@ class FestivalController extends MainController {
     private function listar(): never {
         $this->exigirMetodo('GET');
         $festivales = (new FestivalRepository())->getPublicados();
-        $this->json(['festivales' => array_map(fn(Festival $f) => $f->toArray(), $festivales)]);
+        $favoritos = $this->misFavoritos('festival');
+        $this->json(['festivales' => array_map(fn(Festival $f) => [
+            ...$f->toArray(),
+            'favorito' => in_array($f->getId(), $favoritos, true),
+        ], $festivales)]);
     }
 
     private function ver(Festival $festival): never {
@@ -96,14 +100,27 @@ class FestivalController extends MainController {
                 $repo->getEnOtrosFestivales($festival->getId(), $this->artistasDe($actuaciones))
             );
         }
-        $favoritas = $usuario ? (new FavoritoRepository())->getIds($usuario->getId()) : [];
+        $enRuta = $usuario ? (new RutaRepository())->getIds($usuario->getId()) : [];
         $this->json([
             'actuaciones' => array_map(fn(Actuacion $a) => [
                 ...$a->toArray(),
-                'favorita' => in_array($a->getId(), $favoritas, true),
+                'en_ruta' => in_array($a->getId(), $enRuta, true),
             ], $actuaciones),
+            'artistas' => $this->cartel($actuaciones),
             'conflictos' => $conflictos,
         ]);
+    }
+
+    /** Artistas que tocan, por orden alfabético. @param Actuacion[] $actuaciones */
+    private function cartel(array $actuaciones): array {
+        $repo = new ArtistaRepository();
+        $favoritos = $this->misFavoritos('artista');
+        $artistas = array_map(fn(int $id) => [
+            ...$repo->getById($id)->toArrayPublico(),
+            'favorito' => in_array($id, $favoritos, true),
+        ], $this->artistasDe($actuaciones));
+        usort($artistas, fn(array $a, array $b) => strcasecmp($a['nombre'], $b['nombre']));
+        return $artistas;
     }
 
     /**
@@ -265,6 +282,7 @@ class FestivalController extends MainController {
             ...(new FestivalRepository())->getById($id)->toArray(),
             'escenarios' => array_map(fn(Escenario $e) => $e->toArray(), $escenarios),
             'mi_rol' => $miRol,
+            'favorito' => in_array($id, $this->misFavoritos('festival'), true),
         ]], $codigo);
     }
 

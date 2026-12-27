@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { mensajeDeError } from "../services/api";
 import { getArtistas } from "../services/artistasApi";
-import { guardarFavorita, quitarFavorita } from "../services/favoritosApi";
 import {
   borrarActuacion,
   getHorario,
@@ -12,12 +11,7 @@ import {
 import { pedirPlanB, proponerHorario } from "../services/iaApi";
 import type { Artista } from "../types/Artista";
 import type { FestivalCompleto } from "../types/Festival";
-import type {
-  Actuacion,
-  ActuacionConFavorita,
-  DatosActuacion,
-  Horario,
-} from "../types/Horario";
+import type { Actuacion, DatosActuacion, Horario } from "../types/Horario";
 import type { Propuesta } from "../types/Propuesta";
 import { listarDias } from "../utils/fechas";
 import { aplicarPropuesta } from "../utils/horario";
@@ -29,13 +23,14 @@ import MensajeError from "./MensajeError";
 import Parrilla from "./Parrilla";
 import PlanBForm from "./PlanBForm";
 import RepartoForm from "./RepartoForm";
+import SeccionCartel from "./SeccionCartel";
 import SelectorDia from "./SelectorDia";
 import VistaPropuesta from "./VistaPropuesta";
 
 type SeccionHorarioProps = {
   festival: FestivalCompleto;
   puedeEditar: boolean;
-  haySesion: boolean; // hace falta para guardar favoritas
+  haySesion: boolean;
 };
 
 function SeccionHorario({
@@ -50,7 +45,6 @@ function SeccionHorario({
   const [editando, setEditando] = useState<Actuacion | "nueva" | null>(null);
   const [error, setError] = useState("");
   const [errorBorrar, setErrorBorrar] = useState("");
-  const [avisoRuta, setAvisoRuta] = useState("");
   const [pidiendo, setPidiendo] = useState<"reparto" | "planB" | null>(null);
   const [propuesta, setPropuesta] = useState<Propuesta | null>(null);
 
@@ -97,34 +91,17 @@ function SeccionHorario({
     }
   }
 
-  async function cambiarFavorita(actuacion: ActuacionConFavorita): Promise<void> {
-    setError("");
-    setAvisoRuta("");
-    try {
-      if (actuacion.favorita) {
-        await quitarFavorita(actuacion.id);
-        setAvisoRuta(`${actuacion.artista} ya no está en tu ruta.`);
-      } else {
-        const coincide = await guardarFavorita(actuacion.id);
-        setAvisoRuta(
-          coincide.length > 0
-            ? `${actuacion.artista} está en tu ruta, pero coincide con ${coincide.join(" y con ")}.`
-            : `${actuacion.artista} está en tu ruta.`,
-        );
-      }
-      // Solo cambia la estrella de esta: no hace falta volver a pedir el horario
-      setHorario(
-        (anterior) =>
-          anterior && {
-            ...anterior,
-            actuaciones: anterior.actuaciones.map((a) =>
-              a.id === actuacion.id ? { ...a, favorita: !actuacion.favorita } : a,
-            ),
-          },
-      );
-    } catch (e) {
-      setError(mensajeDeError(e));
-    }
+  // Para que la parrilla enseñe qué hay en mi ruta sin volver a pedir el horario
+  function marcarEnRuta(id: number, enRuta: boolean): void {
+    setHorario(
+      (anterior) =>
+        anterior && {
+          ...anterior,
+          actuaciones: anterior.actuaciones.map((a) =>
+            a.id === id ? { ...a, en_ruta: enRuta } : a,
+          ),
+        },
+    );
   }
 
   function abrir(actuacion: Actuacion | "nueva"): void {
@@ -166,11 +143,11 @@ function SeccionHorario({
           <div className="flex flex-wrap gap-3">
             <Boton onClick={() => abrir("nueva")}>Añadir una actuación</Boton>
             <Boton estilo="secundario" onClick={() => setPidiendo("reparto")}>
-              Proponer con IA
+              Proponer horario
             </Boton>
             {hayActuaciones && (
               <Boton estilo="secundario" onClick={() => setPidiendo("planB")}>
-                Plan B con IA
+                Plan B
               </Boton>
             )}
           </div>
@@ -203,37 +180,26 @@ function SeccionHorario({
       {horario && hayEscenarios && (hayActuaciones || puedeEditar) && (
         <div className="mt-4 space-y-4">
           <SelectorDia dias={dias} dia={dia} onCambiar={setDiaElegido} />
-          {publicado && hayActuaciones && !haySesion && (
-            <p className="text-slate-700">
-              <Link to="/entrar" className="text-orange-800 underline">
-                Entra en tu cuenta
-              </Link>{" "}
-              para guardar las que quieras ver.
-            </p>
-          )}
-          {publicado && hayActuaciones && haySesion && !propuesta && (
-            <p role="status" className="text-slate-700">
-              {avisoRuta || "Pulsa la estrella de las que quieras ver."}{" "}
-              <Link to="/mi-ruta" className="text-orange-800 underline">
-                Ver mi ruta
-              </Link>
-            </p>
-          )}
           <Parrilla
             escenarios={festival.escenarios}
             actuaciones={actuaciones.filter((a) => a.dia === dia)}
             conRevision={new Set(conflictos.flatMap((c) => c.actuaciones))}
             propuestas={new Set(propuesta?.cambios.map((c) => c.despues?.id ?? 0))}
             onElegir={puedeEditar && !propuesta ? abrir : undefined}
-            onFavorita={
-              publicado && haySesion && !propuesta ? cambiarFavorita : undefined
-            }
           />
         </div>
       )}
+      {horario && publicado && hayActuaciones && !propuesta && (
+        <SeccionCartel
+          horario={horario}
+          escenarios={festival.escenarios}
+          haySesion={haySesion}
+          onRuta={marcarEnRuta}
+        />
+      )}
       {pidiendo && (
         <Dialogo
-          titulo={pidiendo === "reparto" ? "Proponer con IA" : "Plan B con IA"}
+          titulo={pidiendo === "reparto" ? "Proponer horario" : "Plan B"}
           onCerrar={() => setPidiendo(null)}
         >
           {pidiendo === "reparto" ? (

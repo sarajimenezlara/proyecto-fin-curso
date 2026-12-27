@@ -61,6 +61,10 @@ try {
             require_once __DIR__ . '/../controllers/turnoController.php';
             $controller = new TurnoController();
             break;
+        case 'ruta':
+            require_once __DIR__ . '/../controllers/rutaController.php';
+            $controller = new RutaController();
+            break;
         case 'favoritos':
             require_once __DIR__ . '/../controllers/favoritoController.php';
             $controller = new FavoritoController();
@@ -76,8 +80,8 @@ try {
         default:
             (new MainController())->noEncontrado();
     }
-    // Solo los festivales usan la tercera parte de la ruta
-    if (count($partes) > 4 || ($extra !== '' && $recurso !== 'festivales')) {
+    // Solo los festivales y los favoritos usan la tercera parte de la ruta
+    if (count($partes) > 4 || ($extra !== '' && !in_array($recurso, ['festivales', 'favoritos'], true))) {
         $controller->noEncontrado();
     }
     $controller->run($action, $extra);

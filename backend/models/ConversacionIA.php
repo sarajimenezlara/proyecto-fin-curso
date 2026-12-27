@@ -48,7 +48,7 @@ class ConversacionIA {
         // Algunos modelos ponen el JSON dentro de un bloque ```json ... ```
         $respuesta = json_decode(preg_replace('/^\s*```(?:json)?|```\s*$/', '', $texto), true);
         if (!is_array($respuesta) || array_diff_key($campos, $respuesta)) {
-            throw new IAException('La IA ha dado una respuesta que no se entiende. Inténtalo otra vez.');
+            throw new IAException('No se ha entendido la respuesta. Inténtalo otra vez.');
         }
         return $respuesta;
     }
@@ -103,9 +103,9 @@ class ConversacionIA {
         }
         error_log("La IA ha respondido $codigo: " . $this->sinClave(substr($cuerpo, 0, 500)));
         throw new IAException(match (true) {
-            $codigo === 429 => 'La IA ha llegado a su límite de usos. Prueba más tarde o hazlo a mano.',
-            in_array($codigo, [400, 401, 403, 404], true) => 'La IA no está bien configurada.',
-            default => 'La IA no responde ahora mismo. Prueba en un momento o hazlo a mano.',
+            $codigo === 429 => 'Se ha llegado al límite de usos por ahora. Prueba más tarde o hazlo a mano.',
+            in_array($codigo, [400, 401, 403, 404], true) => 'Esta función no está bien configurada.',
+            default => 'No se ha podido hacer ahora mismo. Prueba en un momento o hazlo a mano.',
         });
     }
 

@@ -1,4 +1,4 @@
-import type { Artista } from "./Artista";
+import type { FichaArtista } from "./Artista";
 
 export type EstadoSolicitud = "pendiente" | "aceptada" | "rechazada";
 
@@ -14,6 +14,6 @@ export type Solicitud = {
 
 // Como la ve el organizador: con la ficha de quien la envía
 export type SolicitudRecibida = Solicitud & {
-  artista: Omit<Artista, "puede_editar">;
+  artista: FichaArtista;
   en_horario: boolean;
 };

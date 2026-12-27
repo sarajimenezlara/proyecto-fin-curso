@@ -1,4 +1,4 @@
-import type { Artista } from "./Artista";
+import type { FichaArtista } from "./Artista";
 import type { Actuacion, Conflicto, MiActuacion } from "./Horario";
 
 // Sin «antes» es una actuación nueva; sin «despues», una que se quita
@@ -23,7 +23,7 @@ export type Imprevisto = { indicaciones: string } & (
 );
 
 export type Recomendacion = {
-  artista: Omit<Artista, "puede_editar">;
+  artista: FichaArtista;
   motivo: string;
   ha_pedido_participar: boolean;
 };

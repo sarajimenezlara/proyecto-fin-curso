@@ -1,17 +1,15 @@
 import type { Escenario } from "../types/Festival";
-import type { ActuacionConFavorita } from "../types/Horario";
+import type { ActuacionConRuta } from "../types/Horario";
 import { aHora, aTramo, repartirEnCarriles, type Bloque } from "../utils/horario";
-import BotonFavorita from "./BotonFavorita";
 
 const ALTO_MINUTO = 1.4; // píxeles que ocupa un minuto
 
 type ParrillaProps = {
   escenarios: Escenario[];
-  actuaciones: ActuacionConFavorita[]; // las del día que se está viendo
+  actuaciones: ActuacionConRuta[]; // las del día que se está viendo
   conRevision: Set<number>; // ids de las que tienen algún conflicto
-  propuestas?: Set<number>; // ids de las que propone la IA y aún no están guardadas
-  onElegir?: (actuacion: ActuacionConFavorita) => void; // si falta, no se pueden cambiar
-  onFavorita?: (actuacion: ActuacionConFavorita) => void; // si falta, no sale la estrella
+  propuestas?: Set<number>; // ids de las que son solo una propuesta
+  onElegir?: (actuacion: ActuacionConRuta) => void; // si falta, no se pueden cambiar
 };
 
 // El horario de un día: escenarios en columnas y horas en filas
@@ -21,7 +19,6 @@ function Parrilla({
   conRevision,
   propuestas,
   onElegir,
-  onFavorita,
 }: ParrillaProps) {
   const columnas = escenarios.map((escenario) => ({
     escenario,
@@ -46,12 +43,12 @@ function Parrilla({
     height: (hasta - desde) * ALTO_MINUTO,
   });
 
-  function pintarBloque(bloque: Bloque<ActuacionConFavorita>, carriles: number) {
+  function pintarBloque(bloque: Bloque<ActuacionConRuta>, carriles: number) {
     const { actuacion, desde, hasta, carril } = bloque;
     const revisar = conRevision.has(actuacion.id);
     const propuesta = propuestas?.has(actuacion.id) ?? false;
     const color = revisar ? "bg-red-700" : propuesta ? "bg-teal-700" : "bg-slate-700";
-    const estilo = `flex h-full w-full flex-col justify-start overflow-hidden rounded px-2 py-0.5 text-left text-sm leading-tight text-white ${color} ${onFavorita ? "pr-9" : ""}`;
+    const estilo = `flex h-full w-full flex-col justify-start overflow-hidden rounded px-2 py-0.5 text-left text-sm leading-tight text-white ${color}`;
     const texto = (
       <>
         <span className="w-full truncate font-semibold">{actuacion.artista}</span>
@@ -59,6 +56,7 @@ function Parrilla({
           {actuacion.hora_inicio} a {actuacion.hora_fin}
           {revisar && ", revisar"}
           {propuesta && ", propuesta"}
+          {actuacion.en_ruta && ", en mi ruta"}
         </span>
       </>
     );
@@ -83,13 +81,6 @@ function Parrilla({
           </button>
         ) : (
           <div className={estilo}>{texto}</div>
-        )}
-        {onFavorita && (
-          <BotonFavorita
-            artista={actuacion.artista}
-            favorita={actuacion.favorita}
-            onPulsar={() => onFavorita(actuacion)}
-          />
         )}
       </li>
     );

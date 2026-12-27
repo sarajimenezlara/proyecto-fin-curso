@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import Boton from "../components/Boton";
+import BotonFavorito from "../components/BotonFavorito";
 import FestivalForm from "../components/FestivalForm";
 import MensajeError from "../components/MensajeError";
 import PedirParticipar from "../components/PedirParticipar";
@@ -122,6 +123,16 @@ function FestivalPage({ usuario, onCambio }: FestivalPageProps) {
         <p className="mt-4 max-w-2xl whitespace-pre-line">{festival.descripcion}</p>
       )}
 
+      {usuario && publicado && (
+        <div className="mt-6">
+          <BotonFavorito
+            tipo="festival"
+            id={festival.id}
+            nombre={festival.nombre}
+            favorito={festival.favorito}
+          />
+        </div>
+      )}
       {(esOrganizador || puedeRetirar) && (
         <div className="mt-6 flex flex-wrap gap-3">
           {esOrganizador && (

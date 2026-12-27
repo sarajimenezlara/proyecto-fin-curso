@@ -4,7 +4,7 @@ import Boton from "../components/Boton";
 import MensajeError from "../components/MensajeError";
 import MontarRuta from "../components/MontarRuta";
 import { mensajeDeError } from "../services/api";
-import { getMiRuta, quitarFavorita } from "../services/favoritosApi";
+import { getMiRuta, quitarDeRuta } from "../services/rutaApi";
 import type { ActuacionDeRuta } from "../types/Horario";
 import { formatearMomento } from "../utils/fechas";
 
@@ -33,7 +33,7 @@ function MiRutaPage() {
   async function quitar(id: number): Promise<void> {
     setError("");
     try {
-      await quitarFavorita(id);
+      await quitarDeRuta(id);
       // Se vuelve a pedir porque quizá otra ya no coincide con ninguna
       await recargar();
     } catch (e) {
@@ -93,7 +93,7 @@ function MiRutaPage() {
           <Link to="/" className="text-orange-800 underline">
             festival
           </Link>{" "}
-          y pulsa la estrella de las que quieras ver.
+          y añade a tu ruta las que quieras ver.
         </p>
       )}
       <ul className="mt-6 space-y-3">{proximas.map(pintarActuacion)}</ul>

@@ -21,6 +21,11 @@ class Artista {
     /** @return string[] */
     public function getNombresGeneros(): array { return array_column($this->generos, 'nombre'); }
 
+    /** Lo que puede ver cualquiera. El resto de la ficha es solo para organizadores. */
+    public function toArrayPublico(): array {
+        return ['id' => $this->id, 'nombre' => $this->nombre, 'generos' => $this->generos];
+    }
+
     public function toArray(): array {
         return [
             'id' => $this->id,

@@ -5,6 +5,7 @@ import Cabecera from "./components/Cabecera";
 import MensajeError from "./components/MensajeError";
 import ArtistasPage from "./pages/ArtistasPage";
 import CuentasPage from "./pages/CuentasPage";
+import FavoritosPage from "./pages/FavoritosPage";
 import FestivalNuevoPage from "./pages/FestivalNuevoPage";
 import FestivalPage from "./pages/FestivalPage";
 import InicioPage from "./pages/InicioPage";
@@ -98,6 +99,7 @@ function App() {
               path="/mis-actuaciones"
               element={usuario ? <MisActuacionesPage /> : entrar}
             />
+            <Route path="/favoritos" element={usuario ? <FavoritosPage /> : entrar} />
             <Route path="/mi-ruta" element={usuario ? <MiRutaPage /> : entrar} />
             <Route path="/mis-turnos" element={usuario ? <MisTurnosPage /> : entrar} />
             <Route path="/mi-ficha" element={usuario ? <MiFichaPage /> : entrar} />

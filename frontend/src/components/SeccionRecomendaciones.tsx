@@ -18,7 +18,7 @@ function SeccionRecomendaciones({ festivalId }: { festivalId: number }) {
       <h2 className="text-xl font-semibold">Recomendación de artistas</h2>
       <div className="mt-3 max-w-xl">
         <Formulario
-          textoBoton="Recomendar con IA"
+          textoBoton="Recomendación"
           textoEnviando="Buscando artistas..."
           onGuardar={pedir}
         >

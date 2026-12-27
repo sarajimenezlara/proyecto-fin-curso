@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import ArtistaForm from "../components/ArtistaForm";
 import Boton from "../components/Boton";
+import BotonFavorito from "../components/BotonFavorito";
 import MensajeError from "../components/MensajeError";
 import { mensajeDeError } from "../services/api";
 import { getArtistas, getGeneros, guardarArtista } from "../services/artistasApi";
@@ -110,21 +111,29 @@ function ArtistasPage() {
                     {a.necesidades_tecnicas && `. Necesita: ${a.necesidades_tecnicas}`}
                   </p>
                 </div>
-                {a.puede_editar ? (
-                  <Boton
-                    estilo="secundario"
-                    onClick={() => setEditando(a.id)}
-                    aria-label={`Cambiar a ${a.nombre}`}
-                  >
-                    Cambiar
-                  </Boton>
-                ) : (
-                  <p className="text-sm text-slate-600">
-                    {a.tiene_cuenta
-                      ? "Gestiona su propia ficha"
-                      : "Ficha de otro organizador"}
-                  </p>
-                )}
+                <div className="flex flex-col items-start gap-3 sm:items-end">
+                  <BotonFavorito
+                    tipo="artista"
+                    id={a.id}
+                    nombre={a.nombre}
+                    favorito={a.favorito}
+                  />
+                  {a.puede_editar ? (
+                    <Boton
+                      estilo="secundario"
+                      onClick={() => setEditando(a.id)}
+                      aria-label={`Cambiar a ${a.nombre}`}
+                    >
+                      Cambiar
+                    </Boton>
+                  ) : (
+                    <p className="text-sm text-slate-600">
+                      {a.tiene_cuenta
+                        ? "Gestiona su propia ficha"
+                        : "Ficha de otro organizador"}
+                    </p>
+                  )}
+                </div>
               </div>
             )}
           </li>

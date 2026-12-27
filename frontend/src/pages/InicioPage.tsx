@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import BotonFavorito from "../components/BotonFavorito";
 import MensajeError from "../components/MensajeError";
 import TusFestivales from "../components/TusFestivales";
 import { mensajeDeError } from "../services/api";
@@ -53,6 +54,16 @@ function InicioPage({ usuario }: { usuario: Usuario | null }) {
             <p className="text-slate-700">{f.tipo_musica}</p>
             {f.terminado && <p className="text-slate-700">Ya se ha celebrado</p>}
             {f.descripcion && <p className="mt-2">{f.descripcion}</p>}
+            {usuario && (
+              <div className="mt-4">
+                <BotonFavorito
+                  tipo="festival"
+                  id={f.id}
+                  nombre={f.nombre}
+                  favorito={f.favorito}
+                />
+              </div>
+            )}
           </li>
         ))}
       </ul>

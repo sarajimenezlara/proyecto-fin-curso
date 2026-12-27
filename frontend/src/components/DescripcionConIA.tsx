@@ -51,7 +51,7 @@ function DescripcionConIA({ valor, onEscribir }: DescripcionConIAProps) {
       />
       <div className="flex flex-wrap items-center gap-3">
         <Boton estilo="secundario" onClick={escribir} disabled={escribiendo}>
-          {escribiendo ? "Escribiendo..." : "Escribir con IA"}
+          {escribiendo ? "Escribiendo..." : "Escribir descripción automática"}
         </Boton>
         {anterior !== null && !escribiendo && (
           <button
@@ -64,7 +64,7 @@ function DescripcionConIA({ valor, onEscribir }: DescripcionConIAProps) {
         )}
       </div>
       <p role="status" className="text-sm text-slate-600">
-        {anterior !== null && "Revisa el texto antes de guardarlo: la IA puede equivocarse."}
+        {anterior !== null && "Revisa el texto antes de guardarlo, porque puede tener errores."}
       </p>
       <MensajeError texto={error} />
     </div>

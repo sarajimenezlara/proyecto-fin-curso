@@ -66,7 +66,7 @@ function VistaPropuesta({
 
   return (
     <div className="mt-4 rounded-md border border-teal-700 bg-teal-50 p-4">
-      <h3 className="font-semibold">Propuesta de la IA, sin guardar</h3>
+      <h3 className="font-semibold">Propuesta, sin guardar</h3>
       {propuesta.explicacion && <p className="mt-1">{propuesta.explicacion}</p>}
       <ul className="mt-3 space-y-1">
         {cambios.map(({ cambio, actuacion }) => (

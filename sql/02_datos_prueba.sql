@@ -75,8 +75,8 @@ INSERT INTO turno (miembro_festival_id, zona, inicio, fin) VALUES
   (2, 'Escenario Principal', '2026-07-10 21:30', '2026-07-11 02:00'),
   (3, 'Carpa',            '2026-07-10 18:00', '2026-07-11 02:00');
 
--- Uxue tiene dos favoritos que se solapan (la 2 y la 4) para probar el aviso.
-INSERT INTO favorito (usuario_id, actuacion_id) VALUES
+-- Uxue tiene en su ruta dos actuaciones que se solapan (la 2 y la 4) para probar el aviso.
+INSERT INTO ruta (usuario_id, actuacion_id) VALUES
   (7, 2), (7, 4), (7, 3), (4, 6);
 
 INSERT INTO registro_aforo (escenario_id, usuario_id, personas, registrado_en) VALUES

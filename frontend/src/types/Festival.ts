@@ -19,6 +19,7 @@ export type Festival = {
   fecha_fin: string;
   estado: EstadoFestival;
   terminado: boolean;
+  favorito: boolean;
 };
 
 // Lo que devuelve la API al abrir un festival
@@ -27,5 +28,5 @@ export type FestivalCompleto = Festival & {
   mi_rol: RolFestival | null;
 };
 
-export type DatosFestival = Omit<Festival, "id" | "estado" | "terminado">;
+export type DatosFestival = Omit<Festival, "id" | "estado" | "terminado" | "favorito">;
 export type DatosEscenario = Omit<Escenario, "id">;

@@ -1,5 +1,5 @@
 -- Plataforma de gestión de festivales y eventos musicales
--- Crea la base de datos y sus 13 tablas (MariaDB).
+-- Crea la base de datos y sus 15 tablas (MariaDB).
 -- No borra nada: si las tablas ya existen, se para con un error.
 
 CREATE DATABASE IF NOT EXISTS festivales
@@ -120,12 +120,29 @@ CREATE TABLE turno (
   CONSTRAINT fk_turno_miembro FOREIGN KEY (miembro_festival_id) REFERENCES miembro_festival(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE favorito (
+-- Las actuaciones que cada persona quiere ver («Mi ruta»).
+CREATE TABLE ruta (
   usuario_id   INT UNSIGNED NOT NULL,
   actuacion_id INT UNSIGNED NOT NULL,
   PRIMARY KEY (usuario_id, actuacion_id),
-  CONSTRAINT fk_favorito_usuario   FOREIGN KEY (usuario_id)   REFERENCES usuario(id)   ON DELETE CASCADE,
-  CONSTRAINT fk_favorito_actuacion FOREIGN KEY (actuacion_id) REFERENCES actuacion(id) ON DELETE CASCADE
+  CONSTRAINT fk_ruta_usuario   FOREIGN KEY (usuario_id)   REFERENCES usuario(id)   ON DELETE CASCADE,
+  CONSTRAINT fk_ruta_actuacion FOREIGN KEY (actuacion_id) REFERENCES actuacion(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE favorito_festival (
+  usuario_id  INT UNSIGNED NOT NULL,
+  festival_id INT UNSIGNED NOT NULL,
+  PRIMARY KEY (usuario_id, festival_id),
+  CONSTRAINT fk_ff_usuario  FOREIGN KEY (usuario_id)  REFERENCES usuario(id)  ON DELETE CASCADE,
+  CONSTRAINT fk_ff_festival FOREIGN KEY (festival_id) REFERENCES festival(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE favorito_artista (
+  usuario_id INT UNSIGNED NOT NULL,
+  artista_id INT UNSIGNED NOT NULL,
+  PRIMARY KEY (usuario_id, artista_id),
+  CONSTRAINT fk_fa_usuario FOREIGN KEY (usuario_id) REFERENCES usuario(id) ON DELETE CASCADE,
+  CONSTRAINT fk_fa_artista FOREIGN KEY (artista_id) REFERENCES artista(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- Cuánta gente hay en un escenario a una hora y quién lo apuntó.

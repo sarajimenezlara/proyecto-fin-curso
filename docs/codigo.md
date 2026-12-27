@@ -99,13 +99,20 @@ Reglas:
 
 **La fecha es la real.** Las actuaciones usan la noche del festival, pero los turnos no, porque también los hay por la mañana y en los días de montaje (hasta una semana antes o después).
 
-## Favoritos y «Mi ruta»
+## Favoritos
 
-- Con cualquier cuenta se puede pulsar la estrella de una actuación de un festival publicado. Se guarda en `favorito`, que solo une a la persona con la actuación.
+- Con cualquier cuenta se puede pulsar «Marcar como favorito» en un festival publicado o en un artista. Los dos salen en la página «Favoritos», y de cada artista se ven sus próximas actuaciones.
+- Hay una tabla para cada cosa, `favorito_festival` y `favorito_artista`. Así la base de datos comprueba con sus claves foráneas que lo que se marca existe.
+- El código no se repite: `BotonFavorito.tsx` y `FavoritoRepository.php` sirven para los dos tipos. El nombre de la tabla sale siempre de una lista fija, nunca de lo que envía el navegador.
+- En la página del festival, el público solo recibe el nombre y los géneros de cada artista. El resto de la ficha es para los organizadores.
+- Guardar dos veces lo mismo no da error, porque el resultado es el mismo (`ON DUPLICATE KEY UPDATE`).
+
+## «Mi ruta»
+
+- La ruta son las actuaciones concretas que cada persona quiere ver. Se añaden con «Añadir a mi ruta» en la página del festival, y se guardan en la tabla `ruta`.
 - «Mi ruta» las enseña por orden de hora, de todos los festivales. Las que ya han pasado van aparte.
 - Como no se copia la hora, si el organizador mueve una actuación, la ruta de todos se actualiza sola. Si la quita, desaparece.
 - **Las coincidencias avisan, pero no impiden guardar:** se puede ver la mitad de cada una. Se calculan con `Actuacion::seSolapaCon()`, la misma regla que usa el horario.
-- Guardar dos veces la misma no da error, porque el resultado es el mismo (`ON DUPLICATE KEY UPDATE`).
 - Si un festival vuelve a borrador, sus actuaciones dejan de verse en las rutas, pero no se pierden.
 
 ## Inteligencia artificial
@@ -142,7 +149,7 @@ Para usar Ollama en el mismo ordenador, tiene que aceptar conexiones desde Docke
 
 ### Descripciones
 
-El botón «Escribir con IA» del festival y de la ficha de artista envía lo que hay en el formulario, aunque no se haya guardado. Si ya había un texto, lo mejora. El resultado se escribe en el campo, y se puede cambiar o volver a lo que había.
+El botón «Escribir descripción automática» del festival y de la ficha de artista envía lo que hay en el formulario, aunque no se haya guardado. Si ya había un texto, lo mejora. El resultado se escribe en el campo, y se puede cambiar o volver a lo que había.
 
 ### Horario y plan B
 
@@ -188,6 +195,7 @@ React Router enseña una página u otra según la dirección, sin recargar la we
 | `/festivales/nuevo` | Crear un festival | Con sesión |
 | `/festivales/3` | Ficha y horario del festival; con más botones si lo organizas | Todos, si está publicado |
 | `/artistas` | Fichas de artistas | Organizadores y admin |
+| `/favoritos` | Mis festivales y artistas favoritos | Con sesión |
 | `/mi-ruta` | Las actuaciones que quiero ver | Con sesión |
 | `/mis-actuaciones` | Dónde y cuándo toco, y mis solicitudes | Artistas |
 | `/mi-ficha` | Mi ficha de artista | Artistas |
@@ -214,13 +222,16 @@ React Router enseña una página u otra según la dirección, sin recargar la we
 | DELETE | `/api/festivales/{id}` | Su organizador | Lo borra, si está en borrador |
 | PUT | `/api/festivales/{id}/estado` | Su organizador; el admin solo para retirarlo | Lo publica o lo pasa a borrador |
 | POST | `/api/festivales/{id}/escenarios` | Su organizador | Añade un escenario |
-| GET | `/api/festivales/{id}/horario` | Quien puede ver el festival | Actuaciones (con las que has guardado), y los conflictos si lo organizas o eres admin |
+| GET | `/api/festivales/{id}/horario` | Quien puede ver el festival | Artistas y actuaciones (con lo que has guardado), y los conflictos si lo organizas o eres admin |
 | PUT | `/api/festivales/{id}/horario` | Su organizador | Guarda los cambios de una propuesta |
 | POST | `/api/festivales/{id}/actuaciones` | Su organizador | Añade una actuación |
 | GET | `/api/festivales/{id}/solicitudes` | Su organizador | Solicitudes recibidas, con la ficha de cada artista |
 | POST | `/api/festivales/{id}/solicitudes` | Artistas | Pide participar |
-| GET | `/api/favoritos` | Con sesión | Mi ruta, con las que coinciden |
-| PUT, DELETE | `/api/favoritos/{id}` | Con sesión | Guarda o quita la actuación con ese id |
+| GET | `/api/favoritos` | Con sesión | Mis festivales y artistas favoritos |
+| PUT, DELETE | `/api/favoritos/festival/{id}` | Con sesión | Marca o quita un festival publicado |
+| PUT, DELETE | `/api/favoritos/artista/{id}` | Con sesión | Marca o quita un artista |
+| GET | `/api/ruta` | Con sesión | Mi ruta, con las que coinciden |
+| PUT, DELETE | `/api/ruta/{id}` | Con sesión | Añade o quita la actuación con ese id |
 | GET | `/api/festivales/{id}/personal` | Su organizador | Trabajadores con sus turnos |
 | POST | `/api/festivales/{id}/personal` | Su organizador | Añade a una persona por su correo |
 | DELETE | `/api/miembros/{id}` | El organizador del festival | Quita a un trabajador y sus turnos |
