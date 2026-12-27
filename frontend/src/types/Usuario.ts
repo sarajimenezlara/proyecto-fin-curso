@@ -1,10 +1,13 @@
+import type { EstadoFestival, RolFestival } from "./Festival";
+
 export type RolGeneral = "usuario" | "artista" | "admin";
 
 // Rol que tiene una persona en un festival concreto
 export type Participacion = {
   festival_id: number;
   festival: string;
-  rol: "organizador" | "trabajador";
+  estado: EstadoFestival;
+  rol: RolFestival;
 };
 
 export type Cuenta = {

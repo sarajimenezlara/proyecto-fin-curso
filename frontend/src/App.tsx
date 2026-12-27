@@ -1,14 +1,20 @@
 import { useEffect, useState } from "react";
+import { Navigate, Route, Routes, useNavigate } from "react-router";
 import AccesoForm from "./components/AccesoForm";
 import Cabecera from "./components/Cabecera";
 import MensajeError from "./components/MensajeError";
-import PanelCuentas from "./components/PanelCuentas";
-import PanelUsuario from "./components/PanelUsuario";
+import ArtistasPage from "./pages/ArtistasPage";
+import CuentasPage from "./pages/CuentasPage";
+import FestivalNuevoPage from "./pages/FestivalNuevoPage";
+import FestivalPage from "./pages/FestivalPage";
+import InicioPage from "./pages/InicioPage";
+import MiFichaPage from "./pages/MiFichaPage";
 import { mensajeDeError } from "./services/api";
 import { getYo, logout } from "./services/authApi";
 import type { Usuario } from "./types/Usuario";
 
 function App() {
+  const navigate = useNavigate();
   const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
@@ -29,25 +35,70 @@ function App() {
     return () => controller.abort();
   }, []);
 
+  // Después de crear o cambiar un festival, para que se actualicen los roles
+  async function recargarUsuario(): Promise<void> {
+    setUsuario(await getYo());
+  }
+
   async function handleSalir(): Promise<void> {
     setError("");
     try {
       await logout();
       setUsuario(null);
+      navigate("/");
     } catch (e) {
       setError(mensajeDeError(e));
     }
   }
+
+  const entrar = <Navigate to="/entrar" replace />;
 
   return (
     <div className="min-h-screen bg-stone-50 text-slate-900">
       <Cabecera usuario={usuario} onSalir={handleSalir} />
       <main className="mx-auto max-w-4xl px-4 py-10">
         <MensajeError texto={error} />
-        {cargando && <p>Cargando...</p>}
-        {!cargando && !usuario && <AccesoForm onEntrar={setUsuario} />}
-        {usuario && <PanelUsuario usuario={usuario} />}
-        {usuario?.rol === "admin" && <PanelCuentas adminId={usuario.id} />}
+        {cargando ? (
+          <p>Cargando...</p>
+        ) : (
+          <Routes>
+            <Route path="/" element={<InicioPage usuario={usuario} />} />
+            <Route
+              path="/entrar"
+              element={
+                usuario ? (
+                  <Navigate to="/" replace />
+                ) : (
+                  <AccesoForm onEntrar={setUsuario} />
+                )
+              }
+            />
+            <Route
+              path="/festivales/nuevo"
+              element={
+                usuario ? <FestivalNuevoPage onCambio={recargarUsuario} /> : entrar
+              }
+            />
+            {/* La key cambia al entrar o salir, y así se vuelve a pedir el festival */}
+            <Route
+              path="/festivales/:id"
+              element={
+                <FestivalPage
+                  key={usuario?.id ?? 0}
+                  usuario={usuario}
+                  onCambio={recargarUsuario}
+                />
+              }
+            />
+            <Route path="/artistas" element={usuario ? <ArtistasPage /> : entrar} />
+            <Route path="/mi-ficha" element={usuario ? <MiFichaPage /> : entrar} />
+            <Route
+              path="/cuentas"
+              element={usuario ? <CuentasPage adminId={usuario.id} /> : entrar}
+            />
+            <Route path="*" element={<h1 className="text-3xl font-bold">Esta página no existe</h1>} />
+          </Routes>
+        )}
       </main>
     </div>
   );

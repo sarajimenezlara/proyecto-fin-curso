@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
+import MensajeError from "../components/MensajeError";
 import { mensajeDeError } from "../services/api";
 import { cambiarActivo, getUsuarios } from "../services/usuariosApi";
 import type { Cuenta } from "../types/Usuario";
-import MensajeError from "./MensajeError";
 
 // Solo lo ve el administrador. Aunque alguien lo abriera, PHP respondería 403.
-function PanelCuentas({ adminId }: { adminId: number }) {
+function CuentasPage({ adminId }: { adminId: number }) {
   const [cuentas, setCuentas] = useState<Cuenta[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
@@ -38,8 +38,8 @@ function PanelCuentas({ adminId }: { adminId: number }) {
   }
 
   return (
-    <section className="mt-10">
-      <h2 className="mb-3 text-xl font-semibold">Cuentas</h2>
+    <section>
+      <h1 className="mb-6 text-3xl font-bold">Cuentas</h1>
       <MensajeError texto={error} />
       {cargando ? (
         <p>Cargando cuentas...</p>
@@ -84,4 +84,4 @@ function PanelCuentas({ adminId }: { adminId: number }) {
   );
 }
 
-export default PanelCuentas;
+export default CuentasPage;

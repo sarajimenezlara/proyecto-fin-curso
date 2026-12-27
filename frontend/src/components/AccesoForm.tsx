@@ -1,56 +1,39 @@
 import { useState } from "react";
-import { mensajeDeError } from "../services/api";
 import { login, registrar, type DatosRegistro } from "../services/authApi";
 import type { Usuario } from "../types/Usuario";
 import Campo from "./Campo";
-import MensajeError from "./MensajeError";
+import Formulario from "./Formulario";
 
 type AccesoFormProps = { onEntrar: (usuario: Usuario) => void };
 
 // Formulario para entrar o para crear una cuenta
 function AccesoForm({ onEntrar }: AccesoFormProps) {
   const [esRegistro, setEsRegistro] = useState(false);
-  const [error, setError] = useState("");
-  const [enviando, setEnviando] = useState(false);
 
   async function entrar(formData: FormData): Promise<void> {
     const email = String(formData.get("email"));
     const password = String(formData.get("password"));
-    setError("");
-    setEnviando(true);
-    try {
-      const usuario = esRegistro
-        ? await registrar({
-            nombre: String(formData.get("nombre")),
-            email,
-            password,
-            rol: formData.get("rol") as DatosRegistro["rol"],
-          })
-        : await login(email, password);
-      onEntrar(usuario);
-    } catch (e) {
-      setError(mensajeDeError(e));
-      setEnviando(false);
-    }
-  }
-
-  function cambiarModo() {
-    setEsRegistro((anterior) => !anterior);
-    setError("");
+    const usuario = esRegistro
+      ? await registrar({
+          nombre: String(formData.get("nombre")),
+          email,
+          password,
+          rol: formData.get("rol") as DatosRegistro["rol"],
+        })
+      : await login(email, password);
+    onEntrar(usuario);
   }
 
   return (
     <section className="mx-auto max-w-md">
-      <h1 className="text-3xl font-bold">
+      <h1 className="mb-6 text-3xl font-bold">
         {esRegistro ? "Crea tu cuenta" : "Entra en tu cuenta"}
       </h1>
-      {/* Con onSubmit no se borra lo escrito si hay un error */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          entrar(new FormData(e.currentTarget));
-        }}
-        className="mt-6 space-y-4"
+      {/* Con key distinta, React empieza un formulario nuevo al cambiar */}
+      <Formulario
+        key={esRegistro ? "registro" : "login"}
+        textoBoton={esRegistro ? "Crear cuenta" : "Entrar"}
+        onGuardar={entrar}
       >
         {esRegistro && (
           <Campo id="nombre" etiqueta="Nombre" autoComplete="name" maxLength={100} />
@@ -77,20 +60,12 @@ function AccesoForm({ onEntrar }: AccesoFormProps) {
             </label>
           </fieldset>
         )}
-        <MensajeError texto={error} />
-        <button
-          type="submit"
-          disabled={enviando}
-          className="w-full rounded-md bg-orange-700 px-4 py-2 font-semibold text-white hover:bg-orange-800 disabled:opacity-60"
-        >
-          {esRegistro ? "Crear cuenta" : "Entrar"}
-        </button>
-      </form>
+      </Formulario>
       <p className="mt-6">
         {esRegistro ? "¿Ya tienes cuenta?" : "¿Aún no tienes cuenta?"}{" "}
         <button
           type="button"
-          onClick={cambiarModo}
+          onClick={() => setEsRegistro(!esRegistro)}
           className="font-semibold text-orange-800 underline"
         >
           {esRegistro ? "Entra aquí" : "Crea una"}

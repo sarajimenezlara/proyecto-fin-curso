@@ -11,7 +11,7 @@ export type DatosRegistro = {
 };
 
 // Devuelve null si nadie ha iniciado sesión
-export async function getYo(signal: AbortSignal): Promise<Usuario | null> {
+export async function getYo(signal?: AbortSignal): Promise<Usuario | null> {
   const datos = await pedir<{ usuario: Usuario | null }>("auth/yo", { signal });
   return datos.usuario;
 }

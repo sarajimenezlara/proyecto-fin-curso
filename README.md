@@ -4,7 +4,7 @@ Proyecto de fin de curso de 2º de Desarrollo de Aplicaciones Web (DAW).
 
 Aplicación web para organizar festivales y conciertos. No vende entradas: ayuda a los organizadores a preparar el evento, reuniendo en un mismo sitio los artistas, los escenarios, los horarios y el personal.
 
-> **Estado:** en desarrollo. De momento se puede crear una cuenta, entrar con distintos roles y administrar las cuentas.
+> **Estado:** en desarrollo. De momento hay cuentas con distintos roles, festivales con sus escenarios y fichas de artistas. Falta el horario.
 
 ## Qué va a tener
 
@@ -48,7 +48,8 @@ backend/         API en PHP
   controllers/   reciben la petición, comprueban permisos y responden en JSON
   models/        clases y repositorios con las consultas
 frontend/        aplicación en React
-  src/components/  pantallas y piezas de la interfaz
+  src/pages/       una por cada pantalla
+  src/components/  piezas que se reutilizan
   src/services/    llamadas a la API
   src/types/       tipos de TypeScript
 docs/diagrama/   diagrama entidad-relación

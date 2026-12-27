@@ -6,6 +6,7 @@ services:
     container_name: festivales-db
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     environment:
+      TZ: Europe/Madrid
       MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASS:?Falta el .env (copia .env.example)}
       MARIADB_DATABASE: festivales
       MARIADB_USER: ${DB_USER:?Falta el .env (copia .env.example)}

@@ -14,7 +14,7 @@ export async function pedir<T>(
 
 // Igual que pedir, pero enviando datos en JSON
 export function enviar<T>(
-  metodo: "POST" | "PUT",
+  metodo: "POST" | "PUT" | "DELETE",
   ruta: string,
   cuerpo: object = {},
 ): Promise<T> {

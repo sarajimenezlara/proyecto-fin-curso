@@ -1,9 +1,10 @@
 <?php
 /**
- * Entrada única de la API. Las rutas son /api/recurso/accion,
- * por ejemplo /api/auth/login
+ * Entrada única de la API. Las rutas son /api/recurso/accion/extra,
+ * por ejemplo /api/auth/login o /api/festivales/3/escenarios
  */
 ini_set('display_errors', '0'); // Los errores van al registro, no a la respuesta
+date_default_timezone_set('Europe/Madrid');
 
 require_once __DIR__ . '/../controllers/mainController.php';
 
@@ -20,6 +21,7 @@ $ruta = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 $partes = explode('/', trim($ruta, '/'));
 $recurso = ($partes[0] === 'api') ? ($partes[1] ?? '') : '';
 $action = $partes[2] ?? '';
+$extra = $partes[3] ?? '';
 
 try {
     switch ($recurso) {
@@ -35,10 +37,26 @@ try {
             require_once __DIR__ . '/../controllers/usuarioController.php';
             $controller = new UsuarioController();
             break;
+        case 'festivales':
+            require_once __DIR__ . '/../controllers/festivalController.php';
+            $controller = new FestivalController();
+            break;
+        case 'escenarios':
+            require_once __DIR__ . '/../controllers/escenarioController.php';
+            $controller = new EscenarioController();
+            break;
+        case 'artistas':
+            require_once __DIR__ . '/../controllers/artistaController.php';
+            $controller = new ArtistaController();
+            break;
         default:
             (new MainController())->noEncontrado();
     }
-    $controller->run($action);
+    // Solo los festivales usan la tercera parte de la ruta
+    if (count($partes) > 4 || ($extra !== '' && $recurso !== 'festivales')) {
+        $controller->noEncontrado();
+    }
+    $controller->run($action, $extra);
 } catch (Throwable $e) {
     error_log((string)$e);
     (new MainController())->errorInterno();

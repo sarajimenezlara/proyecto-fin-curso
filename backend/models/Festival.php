@@ -1,0 +1,29 @@
+<?php
+class Festival {
+    public function __construct(
+        private int $id,
+        private string $nombre,
+        private string $descripcion,
+        private string $lugar,
+        private string $tipoMusica,
+        private string $fechaInicio,
+        private string $fechaFin,
+        private string $estado
+    ) {}
+
+    public function getId(): int { return $this->id; }
+    public function isPublicado(): bool { return $this->estado === 'publicado'; }
+
+    public function toArray(): array {
+        return [
+            'id' => $this->id,
+            'nombre' => $this->nombre,
+            'descripcion' => $this->descripcion,
+            'lugar' => $this->lugar,
+            'tipo_musica' => $this->tipoMusica,
+            'fecha_inicio' => $this->fechaInicio,
+            'fecha_fin' => $this->fechaFin,
+            'estado' => $this->estado,
+        ];
+    }
+}

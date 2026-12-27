@@ -1,0 +1,28 @@
+<?php
+class Artista {
+    /** @param array $generos lista de ['id' => 1, 'nombre' => 'Indie'] */
+    public function __construct(
+        private int $id,
+        private ?int $usuarioId,
+        private string $nombre,
+        private string $descripcion,
+        private string $necesidadesTecnicas,
+        private int $minutosMontaje,
+        private array $generos = []
+    ) {}
+
+    public function getId(): int { return $this->id; }
+    public function getUsuarioId(): ?int { return $this->usuarioId; }
+
+    public function toArray(): array {
+        return [
+            'id' => $this->id,
+            'nombre' => $this->nombre,
+            'descripcion' => $this->descripcion,
+            'necesidades_tecnicas' => $this->necesidadesTecnicas,
+            'minutos_montaje' => $this->minutosMontaje,
+            'generos' => $this->generos,
+            'tiene_cuenta' => $this->usuarioId !== null,
+        ];
+    }
+}

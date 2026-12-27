@@ -12,7 +12,7 @@ class MiembroRepository {
     /** Festivales en los que participa un usuario y con qué rol. */
     public function getParticipaciones(int $usuarioId): array {
         $stmt = $this->db->prepare(
-            'SELECT f.id AS festival_id, f.nombre AS festival, m.rol
+            'SELECT f.id AS festival_id, f.nombre AS festival, f.estado, m.rol
              FROM miembro_festival m
              JOIN festival f ON f.id = m.festival_id
              WHERE m.usuario_id = ?
@@ -21,5 +21,13 @@ class MiembroRepository {
         $stmt->bind_param('i', $usuarioId);
         $stmt->execute();
         return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    }
+
+    /** Rol de un usuario en un festival, o null si no participa. */
+    public function getRol(int $usuarioId, int $festivalId): ?string {
+        $stmt = $this->db->prepare('SELECT rol FROM miembro_festival WHERE usuario_id = ? AND festival_id = ?');
+        $stmt->bind_param('ii', $usuarioId, $festivalId);
+        $stmt->execute();
+        return $stmt->get_result()->fetch_assoc()['rol'] ?? null;
     }
 }

@@ -1,0 +1,133 @@
+import { useEffect, useState } from "react";
+import ArtistaForm from "../components/ArtistaForm";
+import Boton from "../components/Boton";
+import MensajeError from "../components/MensajeError";
+import { mensajeDeError } from "../services/api";
+import { getArtistas, getGeneros, guardarArtista } from "../services/artistasApi";
+import type { Artista, DatosArtista, Genero } from "../types/Artista";
+
+// Catálogo de artistas para quien organiza festivales
+function ArtistasPage() {
+  const [artistas, setArtistas] = useState<Artista[]>([]);
+  const [generos, setGeneros] = useState<Genero[]>([]);
+  const [busqueda, setBusqueda] = useState("");
+  const [editando, setEditando] = useState<number | "nuevo" | null>(null);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function cargar(): Promise<void> {
+      try {
+        const [listaArtistas, listaGeneros] = await Promise.all([
+          getArtistas(controller.signal),
+          getGeneros(controller.signal),
+        ]);
+        setArtistas(listaArtistas);
+        setGeneros(listaGeneros);
+      } catch (e) {
+        if (!controller.signal.aborted) setError(mensajeDeError(e));
+      } finally {
+        if (!controller.signal.aborted) setCargando(false);
+      }
+    }
+    cargar();
+    return () => controller.abort();
+  }, []);
+
+  async function guardar(datos: DatosArtista, id?: number): Promise<void> {
+    const guardado = await guardarArtista(datos, id);
+    setArtistas((anteriores) =>
+      [...anteriores.filter((a) => a.id !== guardado.id), guardado].toSorted(
+        (a, b) => a.nombre.localeCompare(b.nombre),
+      ),
+    );
+    setEditando(null);
+  }
+
+  // Busca por nombre o por género
+  const texto = busqueda.trim().toLowerCase();
+  const encontrados = artistas.filter(
+    (a) =>
+      a.nombre.toLowerCase().includes(texto) ||
+      a.generos.some((g) => g.nombre.toLowerCase().includes(texto)),
+  );
+
+  if (cargando) return <p>Cargando artistas...</p>;
+  if (error) return <MensajeError texto={error} />;
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-bold">Artistas</h1>
+        {editando !== "nuevo" && (
+          <Boton onClick={() => setEditando("nuevo")}>Añadir un artista</Boton>
+        )}
+      </div>
+      {editando === "nuevo" && (
+        <section className="mt-6 rounded-md border border-slate-200 bg-white p-5">
+          <h2 className="mb-4 text-xl font-semibold">Artista nuevo</h2>
+          <ArtistaForm
+            generos={generos}
+            onGuardar={(datos) => guardar(datos)}
+            onCancelar={() => setEditando(null)}
+          />
+        </section>
+      )}
+      <label htmlFor="buscar" className="mt-6 block font-medium">
+        Buscar por nombre o género
+      </label>
+      <input
+        id="buscar"
+        type="search"
+        value={busqueda}
+        onChange={(e) => setBusqueda(e.target.value)}
+        className="mt-1 w-full max-w-sm rounded-md border border-slate-400 bg-white px-3 py-2"
+      />
+      {encontrados.length === 0 && (
+        <p className="mt-4 text-slate-700">No hay artistas con esa búsqueda.</p>
+      )}
+      <ul className="mt-5 space-y-3">
+        {encontrados.map((a) => (
+          <li key={a.id} className="rounded-md border border-slate-200 bg-white p-5">
+            {editando === a.id ? (
+              <ArtistaForm
+                artista={a}
+                generos={generos}
+                onGuardar={(datos) => guardar(datos, a.id)}
+                onCancelar={() => setEditando(null)}
+              />
+            ) : (
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="max-w-xl">
+                  <h2 className="text-lg font-semibold">{a.nombre}</h2>
+                  <p className="text-slate-700">
+                    {a.generos.map((g) => g.nombre).join(", ") || "Sin géneros"}
+                  </p>
+                  {a.descripcion && <p className="mt-2">{a.descripcion}</p>}
+                  <p className="mt-2 text-slate-700">
+                    Montaje: {a.minutos_montaje} min
+                    {a.necesidades_tecnicas && `. Necesita: ${a.necesidades_tecnicas}`}
+                  </p>
+                </div>
+                {a.puede_editar ? (
+                  <Boton
+                    estilo="secundario"
+                    onClick={() => setEditando(a.id)}
+                    aria-label={`Cambiar a ${a.nombre}`}
+                  >
+                    Cambiar
+                  </Boton>
+                ) : (
+                  <p className="text-sm text-slate-600">Gestiona su propia ficha</p>
+                )}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+export default ArtistasPage;

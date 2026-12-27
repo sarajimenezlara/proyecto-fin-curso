@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../models/repositories/UsuarioRepository.php';
+require_once __DIR__ . '/../models/repositories/MiembroRepository.php';
 
 /**
  * Controlador base. Los demás heredan de él para responder siempre igual
@@ -80,5 +81,68 @@ class MainController {
             $this->error('No tienes permiso para hacer esto.', 403);
         }
         return $usuario;
+    }
+
+    /** 'organizador', 'trabajador' o null si no participa en ese festival. */
+    protected function rolEnFestival(Usuario $usuario, int $festivalId): ?string {
+        return (new MiembroRepository())->getRol($usuario->getId(), $festivalId);
+    }
+
+    /** 403 si no tiene ese rol en ese festival, aunque lo tenga en otro. */
+    protected function exigirRolEnFestival(string $rol, int $festivalId): Usuario {
+        $usuario = $this->exigirLogin();
+        if ($this->rolEnFestival($usuario, $festivalId) !== $rol) {
+            $this->error('No tienes permiso para hacer esto.', 403);
+        }
+        return $usuario;
+    }
+
+    /** Si organiza algún festival, sea cual sea. */
+    protected function esOrganizador(Usuario $usuario): bool {
+        $participaciones = (new MiembroRepository())->getParticipaciones($usuario->getId());
+        return in_array('organizador', array_column($participaciones, 'rol'), true);
+    }
+
+    /** Texto obligatorio con un máximo de caracteres, o error 422. */
+    protected function textoObligatorio(array $datos, string $campo, string $nombre, int $maximo): string {
+        $texto = $this->texto($datos, $campo);
+        if ($texto === '' || mb_strlen($texto) > $maximo) {
+            $this->error("Escribe $nombre (hasta $maximo caracteres).", 422);
+        }
+        return $texto;
+    }
+
+    /** Texto que puede ir vacío, hasta 2000 caracteres. */
+    protected function textoLargo(array $datos, string $campo, string $nombre): string {
+        $texto = $this->texto($datos, $campo);
+        if (mb_strlen($texto) > 2000) {
+            $this->error("$nombre es demasiado larga (máximo 2000 caracteres).", 422);
+        }
+        return $texto;
+    }
+
+    /** Datos de un escenario ya comprobados. Los usan dos controladores. */
+    protected function datosEscenario(): array {
+        $datos = $this->cuerpo();
+        $aforo = $datos['aforo'] ?? null;
+        if (!is_int($aforo) || $aforo < 1 || $aforo > 500000) {
+            $this->error('El aforo tiene que ser un número entre 1 y 500000.', 422);
+        }
+        $escenario = [
+            'nombre' => $this->textoObligatorio($datos, 'nombre', 'el nombre', 100),
+            'aforo' => $aforo,
+            'hora_apertura' => $this->texto($datos, 'hora_apertura'),
+            'hora_cierre' => $this->texto($datos, 'hora_cierre'),
+        ];
+        foreach (['hora_apertura', 'hora_cierre'] as $campo) {
+            if (!preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $escenario[$campo])) {
+                $this->error('Las horas no son válidas.', 422);
+            }
+        }
+        // Cerrar antes de abrir significa que cierra de madrugada, pero iguales no tiene sentido
+        if ($escenario['hora_apertura'] === $escenario['hora_cierre']) {
+            $this->error('La hora de apertura y la de cierre no pueden ser iguales.', 422);
+        }
+        return $escenario;
     }
 }
