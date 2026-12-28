@@ -1,12 +1,8 @@
 import { useState } from "react";
 import { login, registrar, type DatosRegistro } from "../services/authApi";
 import type { Usuario } from "../types/Usuario";
-import { coloresDeFestival } from "../utils/colores";
 import Campo from "./Campo";
 import Formulario from "./Formulario";
-import Motivo from "./Motivo";
-
-const CARTELES = [0, 1, 2, 3, 4, 5]; // un cartel de cada color, de adorno
 
 type AccesoFormProps = { onEntrar: (usuario: Usuario) => void };
 
@@ -30,19 +26,14 @@ function AccesoForm({ onEntrar }: AccesoFormProps) {
 
   return (
     <section className="mx-auto max-w-4xl bg-white md:grid md:grid-cols-2">
-      <div aria-hidden="true" className="grid grid-cols-6 md:order-2 md:grid-cols-2">
-        {CARTELES.map((id) => {
-          const { fondo, claro } = coloresDeFestival(id);
-          return (
-            <div
-              key={id}
-              className="aspect-square md:aspect-auto"
-              style={{ backgroundColor: fondo, color: claro }}
-            >
-              <Motivo id={id} className="size-full" />
-            </div>
-          );
-        })}
+      <div className="grid place-items-center bg-[#ffe3d3] p-4 md:order-2 md:p-8">
+        <img
+          src="/acreditacion.svg"
+          alt=""
+          width={320}
+          height={274}
+          className="h-32 w-auto md:h-auto md:w-full"
+        />
       </div>
       <div className="p-5 sm:p-8">
         <h1 className="mb-6 titular text-5xl">

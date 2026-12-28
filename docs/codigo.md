@@ -237,7 +237,7 @@ React Router enseña una página u otra según la dirección, sin recargar la we
 
 **Cada apartado de la web tiene su color pastel, y cada festival, el suyo**, como en los carteles de verdad.
 
-- **Logo.** `Logo.tsx` usa uno de los dibujos de los carteles, los arcos, que hacen de «aura». Es el mismo que el icono de la pestaña.
+- **Logo.** Es la acreditación que se lleva colgada en los festivales, porque la usan artistas, trabajadores y organizadores. Hay tres dibujos en `frontend/public/`, con más o menos detalle según el tamaño: `acreditacion.svg` (pantalla de entrar y README), `logo.svg` (menú) y `favicon.svg` (pestaña). Son SVG, así que se ven nítidos a cualquier tamaño. El nombre está en letra Nunito convertida en trazos, y no hace falta cargarla.
 - **Carteles.** `PosterFestival.tsx` enseña las fechas y el nombre con el color y el dibujo del festival. Salen de su id (`utils/colores.ts` y `Motivo.tsx`), así que cada festival tiene siempre los mismos y no hay que guardarlos en la base de datos.
 - **Apartados.** Festivales va en amarillo, Favoritos en rosa, Mi ruta en celeste, Artistas en lila, etc. `App.tsx` mira en qué dirección está y pone los colores con `coloresDeApartado()`.
 - **Color de acento.** Los botones y los enlaces usan la variable de CSS `--acento`. Dentro de un cartel, de una fila o de la página de un festival vale el color de ese festival, así que el botón de favorito cambia solo.

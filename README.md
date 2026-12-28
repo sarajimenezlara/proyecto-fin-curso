@@ -1,4 +1,4 @@
-<img src="frontend/public/favicon.svg" alt="" width="72">
+<img src="frontend/public/acreditacion.svg" alt="Acreditación de festival con el nombre Festora" width="280">
 
 # Festora
 
