@@ -129,8 +129,8 @@ class Planificador {
         $aperturas = [];
         foreach ([$dia, $siguiente] as $fecha) {
             [$abre, $cierra] = Fechas::tramo($fecha, $escenario->getHoraApertura(), $escenario->getHoraCierre());
-            $abre = max($abre, "$dia " . Actuacion::HORA_CORTE, $this->ahora);
-            $finDelDia = "$siguiente " . Actuacion::HORA_CORTE;
+            $abre = max($abre, "$dia " . Fechas::HORA_CORTE, $this->ahora);
+            $finDelDia = "$siguiente " . Fechas::HORA_CORTE;
             $cierra = min($cierra, $finDelDia, $this->cierres["{$escenario->getId()} $dia"] ?? $finDelDia);
             if ($abre < $cierra) {
                 $aperturas[] = [$abre, $cierra];

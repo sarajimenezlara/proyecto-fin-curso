@@ -30,6 +30,8 @@ class Festival {
 
     /** Las fechas van como texto 2027-01-06, así que se pueden comparar directamente. */
     public function haTerminado(): bool { return $this->fechaFin < date('Y-m-d'); }
+    /** Si uno de sus días es este, contando la madrugada como la noche anterior. */
+    public function incluyeDia(string $dia): bool { return $dia >= $this->fechaInicio && $dia <= $this->fechaFin; }
     public function isPublicado(): bool { return $this->estado === 'publicado'; }
 
     public function toArray(): array {

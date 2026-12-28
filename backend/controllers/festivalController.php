@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/mainController.php';
 require_once __DIR__ . '/../models/DetectorConflictos.php';
+require_once __DIR__ . '/../models/Estadisticas.php';
 
 /** Festivales: verlos, crearlos, cambiarlos y publicarlos. */
 class FestivalController extends MainController {
@@ -13,6 +14,8 @@ class FestivalController extends MainController {
      * /api/festivales/3/actuaciones     POST añadir una actuación
      * /api/festivales/3/solicitudes     GET las recibidas, POST pedir participar
      * /api/festivales/3/personal        GET trabajadores y turnos, POST añadir un trabajador
+     * /api/festivales/3/aforo           GET lo apuntado, POST apuntar cuánta gente hay
+     * /api/festivales/3/estadisticas    GET público e interés de cada actuación
      */
     public function run(string $action, string $extra = ''): void {
         $metodo = $_SERVER['REQUEST_METHOD'];
@@ -53,6 +56,12 @@ class FestivalController extends MainController {
                 $this->exigirRolEnFestival('organizador', $festival->getId());
                 $metodo === 'POST' ? $this->crearTrabajador($festival) : $this->exigirMetodo('GET');
                 $this->personal($festival);
+                break;
+            case 'aforo':
+                $metodo === 'POST' ? $this->apuntarAforo($festival) : $this->aforo($festival);
+                break;
+            case 'estadisticas':
+                $this->estadisticas($festival);
                 break;
             default:
                 $this->noEncontrado();
@@ -180,6 +189,9 @@ class FestivalController extends MainController {
         if ((new ActuacionRepository())->hayFueraDeFechas($festival->getId(), $datos['fecha_inicio'], $datos['fecha_fin'])) {
             $this->error('Hay actuaciones en días que quedarían fuera. Muévelas o bórralas antes de cambiar las fechas.', 409);
         }
+        if ((new AforoRepository())->hayFueraDeFechas($festival->getId(), $datos['fecha_inicio'], $datos['fecha_fin'])) {
+            $this->error('Hay aforo apuntado en días que quedarían fuera.', 409);
+        }
         (new FestivalRepository())->actualizar($festival->getId(), $datos);
         $this->responder($festival->getId(), 'organizador');
     }
@@ -273,6 +285,87 @@ class FestivalController extends MainController {
         if (!(new MiembroRepository())->crearTrabajador($usuario->getId(), $festival->getId())) {
             $this->error('Esa persona ya está en el equipo del festival.', 409);
         }
+    }
+
+    /** Lo que ha apuntado el equipo. Solo lo ve quien organiza el festival o trabaja en él. */
+    private function aforo(Festival $festival): never {
+        $this->exigirMetodo('GET');
+        [$usuario, $rol] = $this->exigirEquipo($festival->getId());
+        $hoy = Fechas::diaDeFestival(date('Y-m-d H:i'));
+        $this->json([
+            // El día del festival que se está celebrando ahora, si hay alguno
+            'hoy' => $festival->incluyeDia($hoy) ? $hoy : null,
+            'empezado' => $hoy >= $festival->getFechaInicio(),
+            'registros' => array_map(fn(RegistroAforo $r) => [
+                ...$r->toArray(),
+                'puedo_borrar' => $this->puedeBorrarRegistro($r, $usuario, $rol),
+            ], (new AforoRepository())->getByFestival($festival->getId())),
+        ]);
+    }
+
+    /** Se puede apuntar más gente que el aforo: si está pasando, hay que saberlo. */
+    private function apuntarAforo(Festival $festival): never {
+        [$usuario, $rol] = $this->exigirEquipo($festival->getId());
+        $datos = $this->cuerpo();
+        $escenarioId = $datos['escenario_id'] ?? null;
+        $escenario = is_int($escenarioId) ? (new EscenarioRepository())->getById($escenarioId) : null;
+        if ($escenario?->getFestivalId() !== $festival->getId()) {
+            $this->error('Elige un escenario de este festival.', 422);
+        }
+        $personas = $datos['personas'] ?? null;
+        if (!is_int($personas) || $personas < 0 || $personas > 500000) {
+            $this->error('Escribe cuántas personas hay, entre 0 y 500000.', 422);
+        }
+        $repo = new AforoRepository();
+        $id = $repo->crear($escenarioId, $usuario->getId(), $personas, $this->momentoDeAforo($festival, $datos));
+        $registro = $repo->getById($id);
+        $this->json(['registro' => [
+            ...$registro->toArray(),
+            'puedo_borrar' => $this->puedeBorrarRegistro($registro, $usuario, $rol),
+        ]], 201);
+    }
+
+    /** La hora la pone el servidor, salvo que se envíen el día y la hora para apuntar algo de antes. */
+    private function momentoDeAforo(Festival $festival, array $datos): string {
+        $ahora = date('Y-m-d H:i');
+        if (!isset($datos['dia']) && !isset($datos['hora'])) {
+            if (!$festival->incluyeDia(Fechas::diaDeFestival($ahora))) {
+                $this->error('El festival no se está celebrando ahora. Elige el día y la hora.', 422);
+            }
+            return $ahora;
+        }
+        $dia = $this->texto($datos, 'dia');
+        $hora = $this->texto($datos, 'hora');
+        if (!$this->esFecha($dia) || !$festival->incluyeDia($dia)) {
+            $this->error('Elige uno de los días del festival.', 422);
+        }
+        if (!$this->esHora($hora)) {
+            $this->error('La hora no es válida.', 422);
+        }
+        $momento = Fechas::momentoReal($dia, $hora);
+        if ($momento > $ahora) {
+            $this->error('Esa hora todavía no ha llegado.', 422);
+        }
+        return $momento;
+    }
+
+    /** Del público solo salen cantidades, nunca quién ha marcado qué. */
+    private function estadisticas(Festival $festival): never {
+        $this->exigirMetodo('GET');
+        $this->exigirRolEnFestival('organizador', $festival->getId());
+        $registros = (new AforoRepository())->getByFestival($festival->getId());
+        $rutas = new RutaRepository();
+        $estadisticas = new Estadisticas(
+            (new ActuacionRepository())->getByFestival($festival->getId()),
+            $registros,
+            $rutas->contarPorActuacion($festival->getId())
+        );
+        $this->json([
+            'favoritos' => (new FavoritoRepository())->contar('festival', $festival->getId()),
+            'con_ruta' => $rutas->contarPersonas($festival->getId()),
+            'actuaciones' => $estadisticas->porActuacion(),
+            'registros' => array_map(fn(RegistroAforo $r) => $r->toArray(), $registros),
+        ]);
     }
 
     /** Festival con sus escenarios y el rol de quien lo pide. */

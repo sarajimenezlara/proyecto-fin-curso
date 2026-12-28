@@ -2,6 +2,7 @@ import { useState } from "react";
 import { mensajeDeError } from "../services/api";
 import { borrarEscenario, guardarEscenario } from "../services/festivalesApi";
 import type { DatosEscenario, Escenario } from "../types/Festival";
+import { contarPersonas } from "../utils/aforo";
 import { colorDeEscenario } from "../utils/colores";
 import Boton from "./Boton";
 import EscenarioForm from "./EscenarioForm";
@@ -67,7 +68,7 @@ function SeccionEscenarios({
                     {e.nombre}
                   </p>
                   <p className="mt-1 text-slate-700">
-                    {e.aforo.toLocaleString("es-ES")} personas, de {e.hora_apertura}{" "}
+                    {contarPersonas(e.aforo)}, de {e.hora_apertura}{" "}
                     a {e.hora_cierre}
                   </p>
                 </div>

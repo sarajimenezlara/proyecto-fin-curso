@@ -10,9 +10,6 @@ require_once __DIR__ . '/Festival.php';
  * comparar con < y > igual que si fueran números.
  */
 class Actuacion {
-    /** Lo que empieza antes de esta hora cuenta como la madrugada del día anterior. */
-    public const HORA_CORTE = '08:00';
-
     public function __construct(
         private int $id,
         private int $artistaId,
@@ -50,11 +47,7 @@ class Actuacion {
     public function getFin(): string { return $this->fin; }
     public function getMinutos(): int { return Fechas::minutosEntre($this->inicio, $this->fin); }
 
-    /** Día del festival al que pertenece: la 01:00 del 11 de julio es la noche del 10. */
-    public function getDia(): string {
-        $dia = substr($this->inicio, 0, 10);
-        return substr($this->inicio, 11) < self::HORA_CORTE ? Fechas::sumarDias($dia, -1) : $dia;
-    }
+    public function getDia(): string { return Fechas::diaDeFestival($this->inicio); }
 
     /** "de 21:00 a 22:30", para los avisos. */
     public function getHoras(): string {
@@ -68,7 +61,7 @@ class Actuacion {
 
     /** Pasa del día del festival y las horas del formulario a fechas completas: [inicio, fin]. */
     public static function calcularFechas(string $dia, string $horaInicio, string $horaFin): array {
-        $fecha = $horaInicio < self::HORA_CORTE ? Fechas::sumarDias($dia, 1) : $dia;
+        $fecha = substr(Fechas::momentoReal($dia, $horaInicio), 0, 10);
         return Fechas::tramo($fecha, $horaInicio, $horaFin);
     }
 

@@ -29,6 +29,15 @@ class FavoritoRepository {
         return array_column($stmt->get_result()->fetch_all(MYSQLI_ASSOC), $campo);
     }
 
+    /** Cuánta gente ha marcado un festival o un artista. */
+    public function contar(string $tipo, int $id): int {
+        [$tabla, $campo] = self::TABLAS[$tipo];
+        $stmt = $this->db->prepare("SELECT COUNT(*) AS personas FROM $tabla WHERE $campo = ?");
+        $stmt->bind_param('i', $id);
+        $stmt->execute();
+        return (int)$stmt->get_result()->fetch_assoc()['personas'];
+    }
+
     /** Si ya era favorito no pasa nada: se queda como estaba. */
     public function guardar(string $tipo, int $usuarioId, int $id): void {
         [$tabla, $campo] = self::TABLAS[$tipo];

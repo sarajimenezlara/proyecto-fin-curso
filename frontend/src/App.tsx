@@ -3,8 +3,10 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router"
 import AccesoForm from "./components/AccesoForm";
 import Cabecera from "./components/Cabecera";
 import MensajeError from "./components/MensajeError";
+import AforoPage from "./pages/AforoPage";
 import ArtistasPage from "./pages/ArtistasPage";
 import CuentasPage from "./pages/CuentasPage";
+import EstadisticasPage from "./pages/EstadisticasPage";
 import FavoritosPage from "./pages/FavoritosPage";
 import FestivalNuevoPage from "./pages/FestivalNuevoPage";
 import FestivalPage from "./pages/FestivalPage";
@@ -98,6 +100,11 @@ function App() {
                   onCambio={recargarUsuario}
                 />
               }
+            />
+            <Route path="/festivales/:id/aforo" element={usuario ? <AforoPage /> : entrar} />
+            <Route
+              path="/festivales/:id/estadisticas"
+              element={usuario ? <EstadisticasPage /> : entrar}
             />
             <Route path="/artistas" element={usuario ? <ArtistasPage /> : entrar} />
             <Route

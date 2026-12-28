@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import Boton from "../components/Boton";
 import BotonFavorito from "../components/BotonFavorito";
 import FestivalForm from "../components/FestivalForm";
@@ -166,7 +166,15 @@ function FestivalPage({ usuario, onCambio }: FestivalPageProps) {
         <MensajeError texto={error} />
       </div>
 
-      {esOrganizador && <IndiceFestival />}
+      {esOrganizador && <IndiceFestival festivalId={festival.id} />}
+      {festival.mi_rol === "trabajador" && (
+        <p className="mt-6 text-lg">
+          Trabajas en este festival.{" "}
+          <Link to={`/festivales/${festival.id}/aforo`} className="enlace">
+            Apuntar el aforo
+          </Link>
+        </p>
+      )}
       {usuario?.rol === "artista" && admiteSolicitudes && (
         <PedirParticipar festivalId={festival.id} />
       )}

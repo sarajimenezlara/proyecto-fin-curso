@@ -35,6 +35,11 @@ function MisTurnosPage() {
           <Link to={`/festivales/${t.festival_id}`} className="enlace">
             {t.festival}
           </Link>
+          {!t.terminado && (
+            <Link to={`/festivales/${t.festival_id}/aforo`} className="enlace ml-4">
+              Aforo
+            </Link>
+          )}
         </div>
       </li>
     );

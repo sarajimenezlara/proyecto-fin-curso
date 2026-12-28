@@ -9,6 +9,7 @@ require_once __DIR__ . '/../models/repositories/SolicitudRepository.php';
 require_once __DIR__ . '/../models/repositories/TurnoRepository.php';
 require_once __DIR__ . '/../models/repositories/RutaRepository.php';
 require_once __DIR__ . '/../models/repositories/FavoritoRepository.php';
+require_once __DIR__ . '/../models/repositories/AforoRepository.php';
 
 /**
  * Controlador base. Los demás heredan de él para responder siempre igual
@@ -109,6 +110,18 @@ class MainController {
             $this->error('No tienes permiso para hacer esto.', 403);
         }
         return $usuario;
+    }
+
+    /** 403 si no organiza el festival ni trabaja en él. Devuelve quién es y su rol. @return array{Usuario, string} */
+    protected function exigirEquipo(int $festivalId): array {
+        $usuario = $this->exigirLogin();
+        $rol = $this->rolEnFestival($usuario, $festivalId) ?? $this->error('No tienes permiso para hacer esto.', 403);
+        return [$usuario, $rol];
+    }
+
+    /** Cada trabajador puede borrar lo que apuntó él; quien organiza, todo. */
+    protected function puedeBorrarRegistro(RegistroAforo $registro, Usuario $usuario, string $rol): bool {
+        return $rol === 'organizador' || $registro->getUsuarioId() === $usuario->getId();
     }
 
     /** Si organiza algún festival, sea cual sea. */

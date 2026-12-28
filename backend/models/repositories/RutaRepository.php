@@ -30,6 +30,19 @@ class RutaRepository {
         return array_column($stmt->get_result()->fetch_all(MYSQLI_ASSOC), 'personas', 'actuacion_id');
     }
 
+    /** Cuántas personas han guardado al menos una actuación de un festival. */
+    public function contarPersonas(int $festivalId): int {
+        $stmt = $this->db->prepare(
+            'SELECT COUNT(DISTINCT r.usuario_id) AS personas FROM ruta r
+             JOIN actuacion a ON a.id = r.actuacion_id
+             JOIN escenario e ON e.id = a.escenario_id
+             WHERE e.festival_id = ?'
+        );
+        $stmt->bind_param('i', $festivalId);
+        $stmt->execute();
+        return (int)$stmt->get_result()->fetch_assoc()['personas'];
+    }
+
     /** Si ya estaba guardada no pasa nada: se queda como estaba. */
     public function guardar(int $usuarioId, int $actuacionId): void {
         $stmt = $this->db->prepare(

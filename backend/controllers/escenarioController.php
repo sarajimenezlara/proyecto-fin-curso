@@ -19,6 +19,9 @@ class EscenarioController extends MainController {
             if ($repo->tieneActuaciones($escenario->getId())) {
                 $this->error('No se puede borrar: tiene actuaciones.', 409);
             }
+            if ((new AforoRepository())->tieneRegistros($escenario->getId())) {
+                $this->error('No se puede borrar: tiene aforo apuntado.', 409);
+            }
             $repo->borrar($escenario->getId());
             $this->json(['borrado' => true]);
         }

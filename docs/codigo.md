@@ -42,7 +42,7 @@ React oculta lo que no toca ver, pero solo por comodidad. El usuario se lee de l
 - Cualquiera con cuenta puede crear un festival. Quien lo crea queda como **organizador**, en la misma transacción.
 - Un festival nace en **borrador**. Solo lo ven su equipo y el administrador; para los demás, la API responde 404, como si no existiera.
 - El administrador puede **retirar** un festival publicado (pasarlo a borrador), pero no cambiarlo ni publicarlo.
-- Para borrar un festival hay que pasarlo antes a borrador. Un escenario con actuaciones no se puede borrar.
+- Para borrar un festival hay que pasarlo antes a borrador. Un escenario con actuaciones o con aforo apuntado no se puede borrar.
 - Si un escenario cierra a una hora menor que la de apertura (de 18:00 a 03:00), se entiende que cierra de madrugada.
 - Un artista con cuenta gestiona su propia ficha. La de un artista sin cuenta solo la puede cambiar **quien la añadió** (`artista.creado_por`) y el administrador. Los demás organizadores la ven y pueden usarla en su horario.
 
@@ -98,6 +98,33 @@ Reglas:
 **Dos peticiones a la vez.** Comprobar y guardar son dos pasos. Si dos organizadores le dan un turno a la misma persona en el mismo instante, los dos podrían ver que está libre. Para evitarlo, `TurnoRepository::guardarSiEstaLibre()` abre una transacción y bloquea la fila de esa persona con `SELECT ... FOR UPDATE`: la segunda petición espera a que acabe la primera y entonces ya ve el turno nuevo.
 
 **La fecha es la real.** Las actuaciones usan la noche del festival, pero los turnos no, porque también los hay por la mañana y en los días de montaje (hasta una semana antes o después).
+
+## Aforo
+
+Quien organiza el festival y quienes trabajan en él apuntan cuánta gente hay en cada escenario, en `/festivales/{id}/aforo`. Cada apunte es una fila de `registro_aforo`: escenario, personas, hora y quién lo apuntó.
+
+- **La hora la pone el servidor.** Durante el festival basta con elegir el escenario y escribir el número, que es lo cómodo de pie y con el móvil. Si se apuntó antes en un papel, se puede elegir el día y la hora, pero nunca una hora que no ha llegado.
+- **Los avisos** salen al 90 % («Casi lleno») y al pasarse («Supera el aforo en 40»).
+- **Pasarse del aforo no impide guardar.** Si está ocurriendo, hay que saberlo. Eso sí, React pregunta antes, por si se ha escrito un cero de más.
+- **Para corregir, se borra y se vuelve a apuntar.** Cada trabajador puede borrar lo suyo; quien organiza, todo.
+- **Se actualiza solo.** Mientras se celebra el festival, `AforoPage.tsx` vuelve a pedir los datos cada 30 segundos, y así se ve lo que apuntan los demás. Al salir de la página se para (`clearInterval`).
+- La madrugada funciona como en el horario: la 01:00 es de la noche anterior. Las dos cosas usan `Fechas::diaDeFestival()`.
+- Un escenario con aforo apuntado no se puede borrar, y las fechas del festival no se pueden cambiar si algo quedaría fuera.
+
+## Estadísticas
+
+Las ve solo quien organiza, en `/festivales/{id}/estadisticas`. Antes del festival enseñan qué artistas interesan más, y después, cuánta gente fue.
+
+**El público de cada artista** lo calcula `Estadisticas.php` juntando dos cosas que se guardan por separado, el horario y el aforo: es el número más alto que se apuntó en su escenario mientras tocaba. Se usa el más alto porque al empezar y al acabar siempre hay menos gente. Si nadie apuntó nada, sale «Sin apuntar», que no es lo mismo que cero.
+
+**El gráfico** (`GraficoAforo.tsx`) está hecho con HTML y un SVG, sin librerías:
+
+- La altura es el **porcentaje del aforo**, no las personas. Así se puede comparar un escenario de 5.000 con uno de 200.
+- Todos los escenarios usan las mismas horas, y debajo de la línea sale quién tocaba en cada momento.
+- Las posiciones van en porcentajes, y por eso se adapta al ancho sin cálculos. En el móvil se desplaza hacia los lados.
+- Los mismos datos están en la tabla de abajo, para quien use un lector de pantalla.
+
+**Privacidad.** De los favoritos y las rutas, la API solo envía cantidades. Nunca quién los ha marcado.
 
 ## Favoritos
 
@@ -194,6 +221,8 @@ React Router enseña una página u otra según la dirección, sin recargar la we
 | `/entrar` | Entrar o crear cuenta | Sin sesión |
 | `/festivales/nuevo` | Crear un festival | Con sesión |
 | `/festivales/3` | Ficha y horario del festival; con más botones si lo organizas | Todos, si está publicado |
+| `/festivales/3/aforo` | Cuánta gente hay en cada escenario | El equipo del festival |
+| `/festivales/3/estadisticas` | Público e interés de cada artista | Quien organiza el festival |
 | `/artistas` | Fichas de artistas | Organizadores y admin |
 | `/favoritos` | Mis festivales y artistas favoritos | Con sesión |
 | `/mi-ruta` | Las actuaciones que quiero ver | Con sesión |
@@ -251,6 +280,10 @@ Los estilos propios están en `index.css` (`titular`, `enlace`, `enlace-tarjeta`
 | PUT, DELETE | `/api/ruta/{id}` | Con sesión | Añade o quita la actuación con ese id |
 | GET | `/api/festivales/{id}/personal` | Su organizador | Trabajadores con sus turnos |
 | POST | `/api/festivales/{id}/personal` | Su organizador | Añade a una persona por su correo |
+| GET | `/api/festivales/{id}/aforo` | Su organizador y sus trabajadores | Lo apuntado, y si el festival está en marcha |
+| POST | `/api/festivales/{id}/aforo` | Su organizador y sus trabajadores | Apunta cuánta gente hay en un escenario |
+| DELETE | `/api/aforo/{id}` | Quien lo apuntó y el organizador | Borra algo apuntado |
+| GET | `/api/festivales/{id}/estadisticas` | Su organizador | Público de cada actuación, favoritos y rutas |
 | DELETE | `/api/miembros/{id}` | El organizador del festival | Quita a un trabajador y sus turnos |
 | GET | `/api/turnos` | Con sesión | Mis turnos |
 | POST | `/api/turnos` | El organizador del festival | Crea un turno |

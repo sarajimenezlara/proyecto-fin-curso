@@ -1,3 +1,5 @@
+import { Link } from "react-router";
+
 const PARTES = [
   { id: "solicitudes", texto: "Solicitudes" },
   { id: "recomendacion", texto: "Recomendación" },
@@ -7,7 +9,7 @@ const PARTES = [
 ];
 
 // Atajos a cada parte de la página, que para quien organiza es larga
-function IndiceFestival() {
+function IndiceFestival({ festivalId }: { festivalId: number }) {
   return (
     <nav
       aria-label="Partes del festival"
@@ -18,6 +20,16 @@ function IndiceFestival() {
           {p.texto}
         </a>
       ))}
+      {/* Estas dos tienen su propia página */}
+      <Link to={`/festivales/${festivalId}/aforo`} className="font-semibold hover:underline">
+        Aforo
+      </Link>
+      <Link
+        to={`/festivales/${festivalId}/estadisticas`}
+        className="font-semibold hover:underline"
+      >
+        Estadísticas
+      </Link>
     </nav>
   );
 }

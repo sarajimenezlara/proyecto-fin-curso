@@ -13,7 +13,7 @@ function Selector({ id, etiqueta, children, ...select }: SelectorProps) {
         id={id}
         name={id}
         required
-        className="mt-1 w-full rounded-sm border border-slate-500 bg-white px-3 py-2"
+        className="mt-1 h-11 w-full rounded-sm border border-slate-500 bg-white px-3 py-2"
         {...select}
       >
         {children}
