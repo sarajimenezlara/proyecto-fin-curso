@@ -19,6 +19,7 @@ import { mensajeDeError } from "./services/api";
 import { getYo, logout } from "./services/authApi";
 import type { Usuario } from "./types/Usuario";
 import { coloresDeApartado } from "./utils/colores";
+import { recordarSoloPara } from "./utils/recordar";
 
 function App() {
   const navigate = useNavigate();
@@ -27,12 +28,18 @@ function App() {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 
+  // Con otra cuenta se olvida lo que la anterior dejó a medias
+  function cambiarUsuario(nuevo: Usuario | null): void {
+    recordarSoloPara(nuevo?.id ?? 0);
+    setUsuario(nuevo);
+  }
+
   // Al abrir la página se pregunta a PHP si ya había una sesión iniciada
   useEffect(() => {
     const controller = new AbortController();
     async function cargar(): Promise<void> {
       try {
-        setUsuario(await getYo(controller.signal));
+        cambiarUsuario(await getYo(controller.signal));
       } catch (e) {
         if (!controller.signal.aborted) setError(mensajeDeError(e));
       } finally {
@@ -52,7 +59,7 @@ function App() {
     setError("");
     try {
       await logout();
-      setUsuario(null);
+      cambiarUsuario(null);
       navigate("/");
     } catch (e) {
       setError(mensajeDeError(e));
@@ -80,7 +87,7 @@ function App() {
                 usuario ? (
                   <Navigate to="/" replace />
                 ) : (
-                  <AccesoForm onEntrar={setUsuario} />
+                  <AccesoForm onEntrar={cambiarUsuario} />
                 )
               }
             />

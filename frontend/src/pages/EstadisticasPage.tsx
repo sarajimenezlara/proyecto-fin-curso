@@ -6,6 +6,7 @@ import MensajeError from "../components/MensajeError";
 import SelectorDia from "../components/SelectorDia";
 import TablaPublico from "../components/TablaPublico";
 import { getEstadisticas } from "../services/aforoApi";
+import { useRecordado } from "../hooks/useRecordado";
 import { mensajeDeError } from "../services/api";
 import { getFestival } from "../services/festivalesApi";
 import type { Estadisticas } from "../types/Aforo";
@@ -19,7 +20,7 @@ function EstadisticasPage() {
   const { id = "" } = useParams();
   const [festival, setFestival] = useState<FestivalCompleto | null>(null);
   const [datos, setDatos] = useState<Estadisticas | null>(null);
-  const [diaElegido, setDiaElegido] = useState<string | null>(null);
+  const [diaElegido, setDiaElegido] = useRecordado<string | null>("dia", null);
   const [error, setError] = useState("");
 
   useEffect(() => {

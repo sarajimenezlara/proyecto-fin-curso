@@ -15,6 +15,7 @@ Solo la carpeta `backend/public` es visible desde la web. El resto del código q
 
 - Las contraseñas se guardan cifradas con `password_hash()` y se comprueban con `password_verify()`. Nunca se envían a React.
 - Al entrar se crea un identificador de sesión nuevo (`session_regenerate_id`).
+- La sesión aguanta **12 horas sin usar la web** (`session.gc_maxlifetime` en `index.php`). Por defecto PHP puede borrarla a los 24 minutos, y al recargar había que volver a entrar.
 - La cookie es `HttpOnly` (JavaScript no puede leerla) y `SameSite=Lax`.
 - La API solo acepta datos en JSON, así que un formulario de otra web no puede hacerse pasar por el usuario (CSRF).
 
@@ -232,6 +233,22 @@ React Router enseña una página u otra según la dirección, sin recargar la we
 | `/cuentas` | Bloquear cuentas | Admin |
 
 `Formulario.tsx` tiene lo común a todos los formularios: enviar, enseñar el error y no dejar pulsar dos veces.
+
+## Qué pasa al recargar la página
+
+**Lo guardado está en la base de datos**, así que sigue ahí siempre. Lo que está a medias solo existe en el navegador, y al recargar React empieza de cero. Para no perderlo se apunta en `sessionStorage`, que aguanta las recargas y se vacía al cerrar la pestaña.
+
+| Archivo | Qué hace |
+|---|---|
+| `hooks/useRecordado.ts` | Igual que `useState`, pero el valor sigue ahí al recargar. Lo usan el día elegido, el formulario que está abierto y las propuestas sin aceptar |
+| `hooks/useBorrador.ts` | Recuerda lo que se va escribiendo en un formulario. Lo usa `Formulario.tsx` |
+| `hooks/useClave.ts` | Pone nombre a cada cosa, con la dirección de la página, y decide cuándo se olvida |
+| `utils/recordar.ts` | Lee y escribe en `sessionStorage` |
+
+- **Se avisa de que no está guardado.** Si un formulario recupera algo, sale «Esto es lo que estabas escribiendo. Todavía no está guardado», para que nadie crea que ya lo guardó.
+- **Cuándo se olvida.** Al guardar, al cancelar, al cerrar el formulario o al ir a otra página. En todos esos casos React quita el componente y se borra su apunte. Al recargar no llega a quitarlo, y por eso se queda.
+- **Cada cuenta, lo suyo.** Al entrar o salir se borra todo (`recordarSoloPara()`), para que nadie vea lo que otra persona dejó a medias.
+- **El formulario de entrar no recuerda nada,** porque tiene la contraseña.
 
 ## Diseño
 

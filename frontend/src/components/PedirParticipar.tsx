@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { useRecordado } from "../hooks/useRecordado";
 import { mensajeDeError } from "../services/api";
 import { enviarSolicitud, getMisSolicitudes } from "../services/solicitudesApi";
 import type { Solicitud } from "../types/Solicitud";
@@ -18,7 +19,7 @@ const TEXTOS = {
 function PedirParticipar({ festivalId }: { festivalId: number }) {
   const [solicitud, setSolicitud] = useState<Solicitud | null>(null);
   const [cargando, setCargando] = useState(true);
-  const [escribiendo, setEscribiendo] = useState(false);
+  const [escribiendo, setEscribiendo] = useRecordado("pedir-participar", false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -66,6 +67,7 @@ function PedirParticipar({ festivalId }: { festivalId: number }) {
       {!solicitud && escribiendo && (
         <Formulario
           textoBoton="Enviar solicitud"
+          borrador="solicitud"
           onGuardar={enviar}
           onCancelar={() => setEscribiendo(false)}
         >

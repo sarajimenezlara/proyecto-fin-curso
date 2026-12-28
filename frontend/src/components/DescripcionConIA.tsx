@@ -18,6 +18,13 @@ function DescripcionConIA({ valor, onEscribir }: DescripcionConIAProps) {
   const [escribiendo, setEscribiendo] = useState(false);
   const [error, setError] = useState("");
 
+  // Al escribir desde el código no salta «input», y el formulario no lo recordaría
+  function poner(texto: string): void {
+    if (!area.current) return;
+    area.current.value = texto;
+    area.current.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
   async function escribir(): Promise<void> {
     if (!area.current?.form) return;
     setError("");
@@ -27,7 +34,7 @@ function DescripcionConIA({ valor, onEscribir }: DescripcionConIAProps) {
       // Mientras contestaba puede que se haya cerrado el formulario
       if (!area.current) return;
       setAnterior(area.current.value);
-      area.current.value = texto;
+      poner(texto);
     } catch (e) {
       setError(mensajeDeError(e));
     } finally {
@@ -36,7 +43,7 @@ function DescripcionConIA({ valor, onEscribir }: DescripcionConIAProps) {
   }
 
   function deshacer(): void {
-    if (area.current && anterior !== null) area.current.value = anterior;
+    if (anterior !== null) poner(anterior);
     setAnterior(null);
   }
 

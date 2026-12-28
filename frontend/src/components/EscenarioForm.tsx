@@ -21,6 +21,7 @@ function EscenarioForm({ escenario, onGuardar, onCancelar }: EscenarioFormProps)
   return (
     <Formulario
       textoBoton={escenario ? "Guardar cambios" : "Añadir escenario"}
+      borrador={`escenario-${escenario?.id ?? "nuevo"}`}
       onGuardar={guardar}
       onCancelar={onCancelar}
     >

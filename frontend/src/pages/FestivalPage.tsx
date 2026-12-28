@@ -12,6 +12,7 @@ import SeccionHorario from "../components/SeccionHorario";
 import SeccionPersonal from "../components/SeccionPersonal";
 import SeccionRecomendaciones from "../components/SeccionRecomendaciones";
 import SeccionSolicitudes from "../components/SeccionSolicitudes";
+import { useRecordado } from "../hooks/useRecordado";
 import { mensajeDeError } from "../services/api";
 import {
   actualizarFestival,
@@ -33,7 +34,7 @@ function FestivalPage({ usuario, onCambio }: FestivalPageProps) {
   const navigate = useNavigate();
   const [festival, setFestival] = useState<FestivalCompleto | null>(null);
   const [error, setError] = useState("");
-  const [editando, setEditando] = useState(false);
+  const [editando, setEditando] = useRecordado("cambiando-datos", false);
 
   useEffect(() => {
     const controller = new AbortController();

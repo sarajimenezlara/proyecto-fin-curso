@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRecordado } from "../hooks/useRecordado";
 import { recomendarArtistas } from "../services/iaApi";
 import type { Recomendacion } from "../types/Propuesta";
 import Campo from "./Campo";
@@ -6,7 +6,10 @@ import Formulario from "./Formulario";
 
 // La IA sugiere artistas de la web que encajan. Solo la ve quien organiza el festival.
 function SeccionRecomendaciones({ festivalId }: { festivalId: number }) {
-  const [recomendados, setRecomendados] = useState<Recomendacion[] | null>(null);
+  const [recomendados, setRecomendados] = useRecordado<Recomendacion[] | null>(
+    "recomendados",
+    null,
+  );
 
   async function pedir(formData: FormData): Promise<void> {
     const busca = String(formData.get("busca"));
@@ -20,6 +23,8 @@ function SeccionRecomendaciones({ festivalId }: { festivalId: number }) {
         <Formulario
           textoBoton="Recomendación"
           textoEnviando="Buscando artistas..."
+          borrador="recomendacion"
+          esConsulta
           onGuardar={pedir}
         >
           <Campo

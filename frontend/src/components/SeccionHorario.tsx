@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { useRecordado } from "../hooks/useRecordado";
 import { mensajeDeError } from "../services/api";
 import { getArtistas } from "../services/artistasApi";
 import {
@@ -40,13 +41,19 @@ function SeccionHorario({
 }: SeccionHorarioProps) {
   const [horario, setHorario] = useState<Horario | null>(null);
   const [artistas, setArtistas] = useState<Artista[]>([]);
-  const [diaElegido, setDiaElegido] = useState<string | null>(null);
-  // La actuación que se está cambiando, "nueva" o null si no hay formulario
-  const [editando, setEditando] = useState<Actuacion | "nueva" | null>(null);
+  const [diaElegido, setDiaElegido] = useRecordado<string | null>("dia", null);
+  // id de la actuación que se está cambiando, "nueva" o null si no hay formulario
+  const [editando, setEditando] = useRecordado<number | "nueva" | null>(
+    "actuacion-abierta",
+    null,
+  );
   const [error, setError] = useState("");
   const [errorBorrar, setErrorBorrar] = useState("");
-  const [pidiendo, setPidiendo] = useState<"reparto" | "planB" | null>(null);
-  const [propuesta, setPropuesta] = useState<Propuesta | null>(null);
+  const [pidiendo, setPidiendo] = useRecordado<"reparto" | "planB" | null>(
+    "pidiendo",
+    null,
+  );
+  const [propuesta, setPropuesta] = useRecordado<Propuesta | null>("propuesta", null);
 
   // Depende de todo el festival: si cambia la hora de un escenario,
   // los conflictos pueden ser otros y hay que volver a pedirlos
@@ -54,8 +61,13 @@ function SeccionHorario({
     const controller = new AbortController();
     async function cargar(): Promise<void> {
       try {
-        setHorario(await getHorario(festival.id, controller.signal));
-        if (puedeEditar) setArtistas(await getArtistas(controller.signal));
+        // Las dos a la vez, para que un formulario abierto tenga ya sus artistas
+        const [nuevo, lista] = await Promise.all([
+          getHorario(festival.id, controller.signal),
+          puedeEditar ? getArtistas(controller.signal) : [],
+        ]);
+        setHorario(nuevo);
+        setArtistas(lista);
         setError("");
       } catch (e) {
         if (!controller.signal.aborted) setError(mensajeDeError(e));
@@ -106,7 +118,7 @@ function SeccionHorario({
 
   function abrir(actuacion: Actuacion | "nueva"): void {
     setErrorBorrar("");
-    setEditando(actuacion);
+    setEditando(actuacion === "nueva" ? "nueva" : actuacion.id);
   }
 
   // Enseña la propuesta en la parrilla, empezando por el primer día que cambia
@@ -133,7 +145,7 @@ function SeccionHorario({
     : (horario?.actuaciones ?? []);
   const conflictos = (propuesta ?? horario)?.conflictos ?? [];
   const idsEnHorario = new Set(horario?.actuaciones.map((a) => a.artista_id));
-  const actual = editando === "nueva" ? undefined : (editando ?? undefined);
+  const actual = horario?.actuaciones.find((a) => a.id === editando);
 
   return (
     <section id="horario" className="mt-12 scroll-mt-6">
@@ -197,7 +209,7 @@ function SeccionHorario({
           onRuta={marcarEnRuta}
         />
       )}
-      {pidiendo && (
+      {horario && pidiendo && (
         <Dialogo
           titulo={pidiendo === "reparto" ? "Proponer horario" : "Plan B"}
           onCerrar={() => setPidiendo(null)}
@@ -223,7 +235,7 @@ function SeccionHorario({
           )}
         </Dialogo>
       )}
-      {editando && (
+      {horario && (editando === "nueva" || actual) && (
         <Dialogo
           titulo={actual ? `Cambiar a ${actual.artista}` : "Actuación nueva"}
           onCerrar={() => setEditando(null)}

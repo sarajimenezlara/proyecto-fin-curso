@@ -28,6 +28,7 @@ function ArtistaForm({ artista, generos, onGuardar, onCancelar }: ArtistaFormPro
   return (
     <Formulario
       textoBoton={artista ? "Guardar cambios" : "Añadir artista"}
+      borrador={`artista-${artista?.id ?? "nuevo"}`}
       onGuardar={(formData) => onGuardar(leerDatos(formData))}
       onCancelar={onCancelar}
     >

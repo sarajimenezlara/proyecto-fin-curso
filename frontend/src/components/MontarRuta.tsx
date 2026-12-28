@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useRecordado } from "../hooks/useRecordado";
 import { mensajeDeError } from "../services/api";
 import { getFestivales } from "../services/festivalesApi";
 import { sugerirRuta } from "../services/iaApi";
@@ -20,7 +21,10 @@ type MontarRutaProps = {
 // La IA sugiere qué ver en un festival según los gustos de cada persona
 function MontarRuta({ onGuardada }: MontarRutaProps) {
   const [festivales, setFestivales] = useState<Festival[]>([]);
-  const [sugeridas, setSugeridas] = useState<ActuacionSugerida[] | null>(null);
+  const [sugeridas, setSugeridas] = useRecordado<ActuacionSugerida[] | null>(
+    "ruta-sugerida",
+    null,
+  );
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
 
@@ -74,6 +78,8 @@ function MontarRuta({ onGuardada }: MontarRutaProps) {
         <Formulario
           textoBoton="Sugerir qué ver"
           textoEnviando="Mirando el horario..."
+          borrador="ruta"
+          esConsulta
           onGuardar={pedir}
         >
           <Selector id="festival_id" etiqueta="Festival">

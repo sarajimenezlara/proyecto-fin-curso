@@ -7,6 +7,7 @@ import CabeceraDeFestival from "../components/CabeceraDeFestival";
 import MensajeError from "../components/MensajeError";
 import SelectorDia from "../components/SelectorDia";
 import { apuntarAforo, borrarRegistro, getAforo } from "../services/aforoApi";
+import { useRecordado } from "../hooks/useRecordado";
 import { mensajeDeError } from "../services/api";
 import { getFestival } from "../services/festivalesApi";
 import type { Aforo, DatosAforo, RegistroAforo } from "../types/Aforo";
@@ -22,7 +23,7 @@ function AforoPage() {
   const { id = "" } = useParams();
   const [festival, setFestival] = useState<FestivalCompleto | null>(null);
   const [aforo, setAforo] = useState<Aforo | null>(null);
-  const [diaElegido, setDiaElegido] = useState<string | null>(null);
+  const [diaElegido, setDiaElegido] = useRecordado<string | null>("dia", null);
   const [apuntado, setApuntado] = useState("");
   const [error, setError] = useState("");
 

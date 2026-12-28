@@ -24,6 +24,7 @@ function TurnoForm({ turno, festival, zonas, onGuardar }: TurnoFormProps) {
   return (
     <Formulario
       textoBoton={turno ? "Guardar cambios" : "Añadir turno"}
+      borrador={`turno-${turno?.id ?? "nuevo"}`}
       onGuardar={guardar}
     >
       {/* Con datalist se puede elegir una zona de la lista o escribir otra */}

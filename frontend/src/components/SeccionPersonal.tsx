@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useRecordado } from "../hooks/useRecordado";
 import { mensajeDeError } from "../services/api";
 import {
   addTrabajador,
@@ -18,13 +19,13 @@ import MensajeError from "./MensajeError";
 import TurnoForm from "./TurnoForm";
 
 // De quién es el turno que se está editando. Sin turno, es uno nuevo.
-type Edicion = { trabajador: Trabajador; turno?: Turno };
+type Edicion = { trabajadorId: number; turnoId?: number };
 
 // Quién trabaja en el festival y cuándo. Solo la ve quien lo organiza.
 function SeccionPersonal({ festival }: { festival: FestivalCompleto }) {
   const [personal, setPersonal] = useState<Trabajador[] | null>(null);
-  const [anadiendo, setAnadiendo] = useState(false);
-  const [edicion, setEdicion] = useState<Edicion | null>(null);
+  const [anadiendo, setAnadiendo] = useRecordado("anadiendo-personal", false);
+  const [edicion, setEdicion] = useRecordado<Edicion | null>("turno-abierto", null);
   const [error, setError] = useState("");
   const [errorBorrar, setErrorBorrar] = useState("");
 
@@ -73,8 +74,8 @@ function SeccionPersonal({ festival }: { festival: FestivalCompleto }) {
   ): Promise<void> {
     if (!edicion) return;
     await guardarTurno(
-      { ...datos, miembro_id: edicion.trabajador.id },
-      edicion.turno?.id,
+      { ...datos, miembro_id: edicion.trabajadorId },
+      edicion.turnoId,
     );
     await recargar();
     setEdicion(null);
@@ -99,7 +100,8 @@ function SeccionPersonal({ festival }: { festival: FestivalCompleto }) {
       ...(personal ?? []).flatMap((t) => t.turnos.map((turno) => turno.zona)),
     ]),
   ];
-  const turnoAbierto = edicion?.turno;
+  const trabajador = personal?.find((t) => t.id === edicion?.trabajadorId);
+  const turnoAbierto = trabajador?.turnos.find((t) => t.id === edicion?.turnoId);
 
   return (
     <section id="personal" className="mt-12 scroll-mt-6">
@@ -121,7 +123,7 @@ function SeccionPersonal({ festival }: { festival: FestivalCompleto }) {
                 <Boton
                   estilo="secundario"
                   pequeno
-                  onClick={() => abrir({ trabajador: t })}
+                  onClick={() => abrir({ trabajadorId: t.id })}
                   aria-label={`Añadir un turno a ${t.nombre}`}
                 >
                   Añadir turno
@@ -152,7 +154,7 @@ function SeccionPersonal({ festival }: { festival: FestivalCompleto }) {
                     </span>
                     <button
                       type="button"
-                      onClick={() => abrir({ trabajador: t, turno })}
+                      onClick={() => abrir({ trabajadorId: t.id, turnoId: turno.id })}
                       aria-label={`Cambiar el turno de ${t.nombre} en ${turno.zona}`}
                       className="enlace"
                     >
@@ -172,6 +174,7 @@ function SeccionPersonal({ festival }: { festival: FestivalCompleto }) {
             <div className="max-w-md bg-white p-4">
               <Formulario
                 textoBoton="Añadir"
+                borrador="trabajador"
                 onGuardar={handleAnadir}
                 onCancelar={() => setAnadiendo(false)}
               >
@@ -192,9 +195,9 @@ function SeccionPersonal({ festival }: { festival: FestivalCompleto }) {
         </div>
       )}
 
-      {edicion && (
+      {trabajador && (
         <Dialogo
-          titulo={`${turnoAbierto ? "Cambiar turno" : "Turno nuevo"} de ${edicion.trabajador.nombre}`}
+          titulo={`${turnoAbierto ? "Cambiar turno" : "Turno nuevo"} de ${trabajador.nombre}`}
           onCerrar={() => setEdicion(null)}
         >
           <TurnoForm

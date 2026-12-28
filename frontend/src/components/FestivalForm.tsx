@@ -26,6 +26,7 @@ function FestivalForm({ festival, onGuardar, onCancelar }: FestivalFormProps) {
   return (
     <Formulario
       textoBoton={festival ? "Guardar cambios" : "Crear festival"}
+      borrador="festival"
       onGuardar={(formData) => onGuardar(leerDatos(formData))}
       onCancelar={onCancelar}
     >

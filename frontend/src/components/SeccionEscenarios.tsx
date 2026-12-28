@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useRecordado } from "../hooks/useRecordado";
 import { mensajeDeError } from "../services/api";
 import { borrarEscenario, guardarEscenario } from "../services/festivalesApi";
 import type { DatosEscenario, Escenario } from "../types/Festival";
@@ -22,7 +23,10 @@ function SeccionEscenarios({
   onCambio,
 }: SeccionEscenariosProps) {
   // id del escenario que se está cambiando, "nuevo" o null si no hay formulario
-  const [editando, setEditando] = useState<number | "nuevo" | null>(null);
+  const [editando, setEditando] = useRecordado<number | "nuevo" | null>(
+    "escenario-abierto",
+    null,
+  );
   const [error, setError] = useState("");
 
   async function guardar(datos: DatosEscenario, id?: number): Promise<void> {

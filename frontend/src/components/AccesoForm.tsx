@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRecordado } from "../hooks/useRecordado";
 import { login, registrar, type DatosRegistro } from "../services/authApi";
 import type { Usuario } from "../types/Usuario";
 import Campo from "./Campo";
@@ -8,7 +8,7 @@ type AccesoFormProps = { onEntrar: (usuario: Usuario) => void };
 
 // Formulario para entrar o para crear una cuenta
 function AccesoForm({ onEntrar }: AccesoFormProps) {
-  const [esRegistro, setEsRegistro] = useState(false);
+  const [esRegistro, setEsRegistro] = useRecordado("registro", false);
 
   async function entrar(formData: FormData): Promise<void> {
     const email = String(formData.get("email"));

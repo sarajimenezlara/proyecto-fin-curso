@@ -15,6 +15,8 @@ session_set_cookie_params([
     'secure' => !empty($_SERVER['HTTPS']),
 ]);
 ini_set('session.use_strict_mode', '1');
+// Segundos sin usar la web hasta que hay que volver a entrar. Por defecto son 24 minutos
+ini_set('session.gc_maxlifetime', (string) (12 * 60 * 60));
 session_start();
 
 $ruta = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';

@@ -54,6 +54,7 @@ backend/         API en PHP
 frontend/        aplicación en React
   src/pages/       una por cada pantalla
   src/components/  piezas que se reutilizan
+  src/hooks/       lo que se recuerda al recargar la página
   src/services/    llamadas a la API
   src/types/       tipos de TypeScript
 docs/diagrama/   diagrama entidad-relación

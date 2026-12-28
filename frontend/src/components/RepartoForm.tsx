@@ -65,6 +65,8 @@ function RepartoForm({ festivalId, artistas, onPedir }: RepartoFormProps) {
     <Formulario
       textoBoton="Pedir propuesta"
       textoEnviando="Pensando el horario..."
+      borrador="reparto"
+      esConsulta
       onGuardar={pedir}
     >
       <fieldset>

@@ -3,6 +3,7 @@ import ArtistaForm from "../components/ArtistaForm";
 import Boton from "../components/Boton";
 import BotonFavorito from "../components/BotonFavorito";
 import MensajeError from "../components/MensajeError";
+import { useRecordado } from "../hooks/useRecordado";
 import { mensajeDeError } from "../services/api";
 import { getArtistas, getGeneros, guardarArtista } from "../services/artistasApi";
 import type { Artista, DatosArtista, Genero } from "../types/Artista";
@@ -11,8 +12,11 @@ import type { Artista, DatosArtista, Genero } from "../types/Artista";
 function ArtistasPage() {
   const [artistas, setArtistas] = useState<Artista[]>([]);
   const [generos, setGeneros] = useState<Genero[]>([]);
-  const [busqueda, setBusqueda] = useState("");
-  const [editando, setEditando] = useState<number | "nuevo" | null>(null);
+  const [busqueda, setBusqueda] = useRecordado("busqueda", "");
+  const [editando, setEditando] = useRecordado<number | "nuevo" | null>(
+    "artista-abierto",
+    null,
+  );
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
 

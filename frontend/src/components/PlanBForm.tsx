@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRecordado } from "../hooks/useRecordado";
 import type { Escenario } from "../types/Festival";
 import type { Actuacion } from "../types/Horario";
 import type { Imprevisto } from "../types/Propuesta";
@@ -18,7 +18,10 @@ type PlanBFormProps = {
 
 // Qué ha pasado, para que la IA proponga cómo reorganizar el horario
 function PlanBForm({ actuaciones, escenarios, dias, dia, onPedir }: PlanBFormProps) {
-  const [motivo, setMotivo] = useState<Imprevisto["motivo"]>("artista");
+  const [motivo, setMotivo] = useRecordado<Imprevisto["motivo"]>(
+    "plan-b-motivo",
+    "artista",
+  );
 
   // Cada artista del horario una vez, aunque toque en varios sitios
   const artistas = [
@@ -44,6 +47,8 @@ function PlanBForm({ actuaciones, escenarios, dias, dia, onPedir }: PlanBFormPro
     <Formulario
       textoBoton="Pedir plan B"
       textoEnviando="Buscando una solución..."
+      borrador="plan-b"
+      esConsulta
       onGuardar={pedir}
     >
       <Selector

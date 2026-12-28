@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRecordado } from "../hooks/useRecordado";
 import type { DatosAforo } from "../types/Aforo";
 import type { Escenario } from "../types/Festival";
 import { contarPersonas } from "../utils/aforo";
@@ -17,9 +17,9 @@ type AforoFormProps = {
 // Pensado para usarlo de pie y con el móvil: durante el festival basta con el
 // escenario y el número, y la hora la pone el servidor.
 function AforoForm({ escenarios, dias, enMarcha, onGuardar }: AforoFormProps) {
-  const [otraHora, setOtraHora] = useState(!enMarcha);
+  const [otraHora, setOtraHora] = useRecordado("aforo-otra-hora", !enMarcha);
   // Al guardar se vacía el número, pero se queda el escenario para la próxima vez
-  const [personas, setPersonas] = useState("");
+  const [personas, setPersonas] = useRecordado("aforo-personas", "");
 
   async function guardar(formData: FormData): Promise<void> {
     const escenario = escenarios.find((e) => e.id === Number(formData.get("escenario_id")));
@@ -39,7 +39,7 @@ function AforoForm({ escenarios, dias, enMarcha, onGuardar }: AforoFormProps) {
   }
 
   return (
-    <Formulario textoBoton="Apuntar" onGuardar={guardar}>
+    <Formulario textoBoton="Apuntar" borrador="aforo" onGuardar={guardar}>
       <div className="grid gap-4 sm:grid-cols-2">
         <Selector id="escenario_id" etiqueta="Escenario">
           {escenarios.map((e) => (

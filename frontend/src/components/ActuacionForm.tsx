@@ -36,6 +36,7 @@ function ActuacionForm({
   return (
     <Formulario
       textoBoton={actuacion ? "Guardar cambios" : "Añadir actuación"}
+      borrador={`actuacion-${actuacion?.id ?? "nueva"}`}
       onGuardar={guardar}
     >
       <Selector
